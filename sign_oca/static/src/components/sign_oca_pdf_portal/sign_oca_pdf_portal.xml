@@ -9,7 +9,12 @@
                         <div class="col-lg-4 justify-content-start">
                             <div class="o_logo">
                                 <a href="/">
-                                    <img src="/logo.png" alt="Logo" loading="lazy" />
+                                    <img
+                                        src="/logo.png"
+                                        alt="Logo"
+                                        loading="lazy"
+                                        style="height: 70px;"
+                                    />
                                 </a>
                             </div>
                         </div>
