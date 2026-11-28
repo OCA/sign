@@ -116,8 +116,10 @@
 
                     <field name="signer_ids" nolabel="1" readonly="state != '1_draft'">
                         <list editable="bottom">
+                            <field name="sequence" optional="show" />
                             <field name="role_id" />
                             <field name="partner_id" />
+                            <field name="sequence_policy" optional="show" />
                             <field name="signed_on" readonly="1" />
                         </list>
                     </field>

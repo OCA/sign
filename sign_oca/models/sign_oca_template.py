@@ -2,6 +2,7 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 from odoo import api, fields, models
+from odoo.exceptions import ValidationError
 
 
 class SignOcaTemplate(models.Model):
@@ -25,6 +26,14 @@ class SignOcaTemplate(models.Model):
     )
     active = fields.Boolean(default=True)
     request_ids = fields.One2many("sign.oca.request", inverse_name="template_id")
+    role_ids = fields.One2many(
+        "sign.oca.template.role",
+        inverse_name="template_id",
+        string="Signing order",
+        help="Signing order and policy of each role in the requests created from "
+        "this template. Roles not listed here sign with signing order 10, all "
+        "signers.",
+    )
 
     @api.depends("model_id")
     def _compute_model(self):
@@ -129,6 +138,48 @@ class SignOcaTemplate(models.Model):
                 for role in roles
             ],
         }
+
+
+class SignOcaTemplateRole(models.Model):
+    _name = "sign.oca.template.role"
+    _description = "Sign Oca Template Role"
+    _order = "sequence, id"
+
+    template_id = fields.Many2one(
+        "sign.oca.template", required=True, ondelete="cascade"
+    )
+    role_id = fields.Many2one("sign.oca.role", required=True, ondelete="restrict")
+    sequence = fields.Integer(string="Signing order", default=10)
+    sequence_policy = fields.Selection(
+        [("all", "All signers"), ("any", "Any signer")],
+        string="Signing policy",
+        default="all",
+    )
+
+    _sql_constraints = [
+        (
+            "role_uniq",
+            "unique(template_id, role_id)",
+            "A role can only be listed once in the signing order of a template.",
+        )
+    ]
+
+    @api.constrains("sequence", "sequence_policy", "template_id")
+    def _check_sequence_policy(self):
+        for template in self.template_id:
+            policies = {}
+            for template_role in template.role_ids:
+                policies.setdefault(template_role.sequence, set()).add(
+                    template_role.sequence_policy
+                )
+            if any(len(values) > 1 for values in policies.values()):
+                raise ValidationError(
+                    self.env._(
+                        "All roles with the same signing order must have the "
+                        "same signing policy (%s).",
+                        template.display_name,
+                    )
+                )
 
 
 class SignOcaTemplateItem(models.Model):

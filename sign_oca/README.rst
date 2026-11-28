@@ -1,7 +1,3 @@
-.. image:: https://odoo-community.org/readme-banner-image
-   :target: https://odoo-community.org/get-involved?utm_source=readme
-   :alt: Odoo Community Association
-
 ========
 Sign Oca
 ========
@@ -17,7 +13,7 @@ Sign Oca
 .. |badge1| image:: https://img.shields.io/badge/maturity-Beta-yellow.png
     :target: https://odoo-community.org/page/development-status
     :alt: Beta
-.. |badge2| image:: https://img.shields.io/badge/license-AGPL--3-blue.png
+.. |badge2| image:: https://img.shields.io/badge/licence-AGPL--3-blue.png
     :target: http://www.gnu.org/licenses/agpl-3.0-standalone.html
     :alt: License: AGPL-3
 .. |badge3| image:: https://img.shields.io/badge/github-OCA%2Fsign-lightgray.png?logo=github
@@ -115,6 +111,25 @@ Sign from template
 - Some extra modules (e.g. maintenance_sign_oca) will automatically set
   the signers for each request.
 
+Sign in order
+-------------
+
+- On a sign request in draft, set the **Signing order** of each signer.
+  Signers sign in order, the lowest first; signers with the same signing
+  order sign in parallel. When every signer has the same signing order,
+  which is the default, everyone can sign at once.
+- The **Signing policy** of a signing order is either *All signers*
+  (each of them has to sign) or *Any signer* (one signature is enough,
+  for example directors who may each sign alone). Signers with the same
+  signing order share the same policy.
+- When the request is sent, only the signers whose turn it is are
+  invited. The next ones are invited, with the same message, when their
+  turn comes. A signer whose turn has not come can open the document but
+  cannot sign it, from the backend or from the portal.
+- To prepare the order in a template, fill its **Signing order** tab
+  with one line per role. Requests created from the template give their
+  signers the signing order and policy of their role.
+
 Sign from portal
 ----------------
 
@@ -161,6 +176,10 @@ Contributors
 - `Kencove <https://www.kencove.com>`__:
 
   - Mohamed Alkobrosli
+
+- `Data Dance <https://www.datadance.eu>`__:
+
+  - Radovan Školník
 
 Maintainers
 -----------

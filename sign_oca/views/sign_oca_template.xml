@@ -78,6 +78,15 @@
                                 </form>
                             </field>
                         </page>
+                        <page name="signing_order" string="Signing order">
+                            <field name="role_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" />
+                                    <field name="role_id" />
+                                    <field name="sequence_policy" />
+                                </list>
+                            </field>
+                        </page>
                     </notebook>
                 </sheet>
                 <chatter />

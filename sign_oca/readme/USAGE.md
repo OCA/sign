@@ -56,6 +56,24 @@
 - Some extra modules (e.g. maintenance_sign_oca) will automatically set
   the signers for each request.
 
+## Sign in order
+
+- On a sign request in draft, set the **Signing order** of each signer.
+  Signers sign in order, the lowest first; signers with the same signing
+  order sign in parallel. When every signer has the same signing order,
+  which is the default, everyone can sign at once.
+- The **Signing policy** of a signing order is either *All signers* (each of
+  them has to sign) or *Any signer* (one signature is enough, for example
+  directors who may each sign alone). Signers with the same signing order
+  share the same policy.
+- When the request is sent, only the signers whose turn it is are invited.
+  The next ones are invited, with the same message, when their turn comes.
+  A signer whose turn has not come can open the document but cannot sign
+  it, from the backend or from the portal.
+- To prepare the order in a template, fill its **Signing order** tab with
+  one line per role. Requests created from the template give their signers
+  the signing order and policy of their role.
+
 ## Sign from portal
 - customers who are using portal can sign their documents from portal 
   directly in addition to being able to sign them from emails.
