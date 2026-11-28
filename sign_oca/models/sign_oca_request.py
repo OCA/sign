@@ -15,9 +15,9 @@ from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Paragraph
 
 from odoo import api, fields, models
-from odoo.exceptions import UserError, ValidationError
+from odoo.exceptions import AccessError, UserError, ValidationError
 from odoo.http import request
-from odoo.tools import float_repr
+from odoo.tools import consteq, float_repr
 from odoo.tools.pdf import PdfFileReader, PdfFileWriter
 
 _logger = logging.getLogger(__name__)
@@ -440,6 +440,7 @@ class SignOcaRequestSigner(models.Model):
             )
         if self.request_id.state != "0_sent":
             raise ValidationError(self.env._("Request cannot be signed"))
+        self._check_sign_access(access_token)
         self.signed_on = fields.Datetime.now()
         # current_hash = self.request_id.current_hash
         signatory_data = self.request_id.signatory_data
@@ -498,6 +499,18 @@ class SignOcaRequestSigner(models.Model):
             "type": "ir.actions.act_url",
             "url": self.access_url,
         }
+
+    def _check_sign_access(self, access_token=False):
+        """Only the signer, or whoever holds the signer's access token, signs."""
+        if self.is_allow_signature:
+            return
+        if (
+            access_token
+            and self.access_token
+            and consteq(access_token, self.access_token)
+        ):
+            return
+        raise AccessError(self.env._("You are not allowed to sign this document."))
 
     def _check_signable(self, item):
         if not item["required"]:
