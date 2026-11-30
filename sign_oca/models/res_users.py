@@ -15,7 +15,7 @@ class ResUsers(models.Model):
             (
                 "partner_id",
                 "child_of",
-                [self.env.user.partner_id.commercial_partner_id.id],
+                [self.env.user.partner_id.id],
             ),
             ("signed_on", "=", False),
         ]

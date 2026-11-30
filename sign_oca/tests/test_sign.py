@@ -1,7 +1,7 @@
 # Copyright 2023 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
-from odoo.tests import Form
+from odoo.tests import Form, new_test_user
 
 from odoo.addons.base.tests.common import BaseCommon
 
@@ -63,6 +63,18 @@ class TestSign(SignOcaCommon, BaseCommon):
                 "required": True,
             }
         )
+
+    def test_systray_counter_only_own_signatures(self):
+        user = new_test_user(self.env, login="sign_systray", groups="base.group_user")
+        user.partner_id.parent_id = self.partner
+        self.signer.parent_id = self.partner
+        self.request.state = "0_sent"
+        users = self.env["res.users"].with_user(user)
+        # A colleague's pending signature is not counted
+        self.assertFalse(users.sign_oca_request_user_count())
+        self.request.signer_ids.partner_id = user.partner_id
+        groups = users.sign_oca_request_user_count()
+        self.assertEqual([group["total_records"] for group in groups], [1])
 
     def test_template_configuration(self):
         self.assertFalse(self.template.get_info()["items"])
