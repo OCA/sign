@@ -11,7 +11,10 @@ class Agreement(models.Model):
     _inherit = "agreement"
 
     # Disable log to avoid 'Not implemented...' errors on ORM write operations
-    signed_contract = fields.Binary(string="Signed Document", tracking=False)
+    signed_contract = fields.Binary(
+        string="Signed Document",
+        tracking=False,
+    )
     # This field is stored as a help to filter by.
     sign_request_ids = fields.One2many(
         comodel_name="sign.oca.request",
@@ -27,14 +30,12 @@ class Agreement(models.Model):
 
     @api.depends("sign_request_ids")
     def _compute_sign_request_count(self):
-        request_data = self.env["sign.oca.request"].read_group(
-            [("agreement_id", "in", self.ids)],
-            ["agreement_id"],
-            ["agreement_id"],
+        request_data = self.env["sign.oca.request"]._read_group(
+            domain=[("agreement_id", "in", self.ids)],
+            groupby=["agreement_id"],
+            aggregates=["__count"],
         )
-        mapped_data = {
-            x["agreement_id"][0]: x["agreement_id_count"] for x in request_data
-        }
+        mapped_data = {agreement.id: count for agreement, count in request_data}
         for item in self:
             item.sign_request_count = mapped_data.get(item.id, 0)
 

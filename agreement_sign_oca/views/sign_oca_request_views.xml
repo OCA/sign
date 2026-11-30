@@ -6,17 +6,14 @@
         <field name="inherit_id" ref="sign_oca.sign_oca_request_search_view" />
         <field name="arch" type="xml">
             <field name="signer_ids" position="after">
-                <field
-                    name="agreement_id"
-                    groups="agreement_legal.group_agreement_manager"
-                />
+                <field name="agreement_id" groups="agreement.group_agreement_manager" />
             </field>
             <filter name="group_by_state" position="after">
                 <filter
                     string="Agreement"
                     name="agreement_id_group_by"
                     context="{'group_by':'agreement_id'}"
-                    groups="agreement_legal.group_agreement_manager"
+                    groups="agreement.group_agreement_manager"
                 />
             </filter>
         </field>
