@@ -21,7 +21,7 @@ class ResCompany(models.Model):
     )
     agreement_sign_oca_signed_stage_id = fields.Many2one(
         comodel_name="agreement.stage",
-        default=_default_signed_stage,
+        default=lambda self: self._default_signed_stage(),
         string="Signed Agreements Stage",
         required=True,
     )
