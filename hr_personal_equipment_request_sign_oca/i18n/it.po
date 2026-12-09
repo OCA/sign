@@ -6,39 +6,41 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
-"Last-Translator: Automatically generated\n"
+"Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
 "Language: it\n"
+"PO-Revision-Date: 2026-12-09 13:46+0000\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "<span>Date:</span>"
-msgstr ""
+msgstr "<span>Data:</span>"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "<span>Signature:</span>"
-msgstr ""
+msgstr "<span>Firma:</span>"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model,name:hr_personal_equipment_request_sign_oca.model_res_company
 msgid "Companies"
-msgstr ""
+msgstr "Aziende"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model,name:hr_personal_equipment_request_sign_oca.model_res_config_settings
 msgid "Config Settings"
-msgstr ""
+msgstr "Impostazioni configurazione"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_sign_oca_request__ppe_employee_id
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.sign_oca_request_search_view
 msgid "Employee"
-msgstr ""
+msgstr "Dipendente"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
@@ -46,6 +48,10 @@ msgid ""
 "I agree to wear the equipment when facing the exposure it is designed to protect against.\n"
 "                            I acknowledge that my failure to do so may subject me to disciplinary action."
 msgstr ""
+"Concordo di indossare il dispositivo quando sono esposto ad un rischio "
+"contro il quale è progettato.\n"
+"                            Riconosco che non utilizzarlo mi farà incorrere "
+"in un'azione disciplinare."
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
@@ -53,6 +59,11 @@ msgid ""
 "I, the undersigned accept the PPE that my employer is providing to me. I further acknowledge that I have been instructed\n"
 "                            in how to wear and maintain it. If it is lost or damaged, I will report the same to my employer promptly for replacement."
 msgstr ""
+"Io sottoscritto accetto il DPI che il mio datore di lavoro mi sta fornendo. "
+"Riconosco che sono stato istruito\n"
+"                            su come indossarlo e manutenerlo. Se verrà perso "
+"o danneggiato, informerò prontamente il mio datore di lavoro per la "
+"sostituzione."
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.res_config_settings_view_form
@@ -61,6 +72,10 @@ msgid ""
 "automatically generate a Signature Request                     when they "
 "contain a Personal Protection Equipment (PPE)."
 msgstr ""
+"Se questo modello è impostato,,                     le Richieste di "
+"Attrezzatura Personale generano automaticamente una Richiesta di Firma"
+"                     quando includono Dispositivi di Protezione Individuale "
+"(DPI)."
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,help:hr_personal_equipment_request_sign_oca.field_res_company__personal_equipment_request_sign_oca_template_id
@@ -69,71 +84,75 @@ msgid ""
 "If this template is set, Personal Equipment Requests automatically generate "
 "a Signature Request when they contain a Personal Protection Equipment (PPE)."
 msgstr ""
+"Se questo modello è impostato, le Richieste di Attrezzatura Personale "
+"generano automaticamente una Richiesta di Firma quando includono Dispositivi "
+"di Protezione Individuale (DPI)."
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "Indications"
-msgstr ""
+msgstr "Indicazioni"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_sign_oca_request__personal_equipment_request_id
 msgid "Personal Equipment Request"
-msgstr ""
+msgstr "Richiesta attrezzatura individuale"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "Product"
-msgstr ""
+msgstr "Prodotto"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "Quantity"
-msgstr ""
+msgstr "Quantià"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.actions.report,name:hr_personal_equipment_request_sign_oca.hr_employee_ppe_sign_report
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "Receipt of Personal Protection Equipment"
-msgstr ""
+msgstr "Ricevuta dispositivo di protezione individuale"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model,name:hr_personal_equipment_request_sign_oca.model_sign_oca_template
 msgid "Sign Oca Template"
-msgstr ""
+msgstr "Firma modello OCA"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model,name:hr_personal_equipment_request_sign_oca.model_sign_oca_request
 msgid "Sign Request"
-msgstr ""
+msgstr "Firma richiesta"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_hr_personal_equipment_request__sign_request_ids
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.hr_personal_equipment_request_form_view
 msgid "Sign Requests"
-msgstr ""
+msgstr "Firma richieste"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_hr_personal_equipment_request__sign_request_count
 msgid "Sign request count"
-msgstr ""
+msgstr "Conteggio firme richieste"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_res_company__personal_equipment_request_sign_oca_template_id
 #: model:ir.model.fields,field_description:hr_personal_equipment_request_sign_oca.field_res_config_settings__personal_equipment_request_sign_oca_template_id
 msgid "Template for Personal Equipment Request Signature Request"
-msgstr ""
+msgstr "Modello per la richiesta firma della richiesta attrezzatura individuale"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model:ir.model,name:hr_personal_equipment_request_sign_oca.model_hr_personal_equipment_request
 msgid "This model allows to create a personal equipment request"
 msgstr ""
+"Questo modello permette di creare una richiesta attrezzatura individuale"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "is providing"
-msgstr ""
+msgstr "sta fornendo"
 
 #. module: hr_personal_equipment_request_sign_oca
 #: model_terms:ir.ui.view,arch_db:hr_personal_equipment_request_sign_oca.ppe_sign_report_template
 msgid "with the following Personal Protection Equipment (PPE):"
-msgstr ""
+msgstr "con il seguente dispositivo di protezione individuale (DPI):"
