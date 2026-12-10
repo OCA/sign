@@ -78,3 +78,25 @@ class TestSignPortal(HttpCase):
             val = self.request.signer_ids.get_info()["items"][key].copy()
             val["value"] = "My Name"
             data[key] = val
+
+    def _download(self, sign_request):
+        return self.url_open(
+            f"/my/sign/{sign_request.id}/download", allow_redirects=False
+        )
+
+    def test_portal_download_own_request(self):
+        portal_user = self.env["res.users"].search([("login", "=", "portal")])
+        self.request.signer_ids.partner_id = portal_user.partner_id
+        self.request.action_send()
+        self.authenticate("portal", "portal")
+        response = self._download(self.request)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn("/web/content/", response.headers["Location"])
+
+    def test_portal_download_other_request(self):
+        """A portal user who is not a signer cannot download the document."""
+        self.request.action_send()
+        self.authenticate("portal", "portal")
+        response = self._download(self.request)
+        self.assertEqual(response.status_code, 404)
+        self.assertNotIn("/web/content/", response.headers.get("Location", ""))

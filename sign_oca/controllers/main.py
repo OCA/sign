@@ -201,13 +201,32 @@ class PortalSign(CustomerPortal):
             values,
         )
 
+    def _can_download_sign_request(self, sign_request):
+        """The user is one of the signers listed in their portal, or can read
+        the request in the backend."""
+        domain = expression.AND(
+            [
+                [("request_id", "=", sign_request.id)],
+                self.get_sign_requests_domain(request),
+            ]
+        )
+        if request.env["sign.oca.request.signer"].sudo().search_count(domain, limit=1):
+            return True
+        try:
+            sign_request.with_user(request.env.user).check_access("read")
+        except (AccessError, MissingError):
+            return False
+        return True
+
     @http.route(
         ["/my/sign/<int:request_id>/download"], type="http", auth="user", website=True
     )
     def portal_download_signed(self, request_id, **kw):
         sign_request = request.env["sign.oca.request"].sudo().browse(request_id)
-        if not sign_request.exists():
-            return request.not_found()
+        if not sign_request.exists() or not self._can_download_sign_request(
+            sign_request
+        ):
+            raise request.not_found()
         # find the signed document attachment
         attachment = (
             request.env["ir.attachment"]

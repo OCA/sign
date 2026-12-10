@@ -5,6 +5,7 @@ import base64
 
 import requests
 
+from odoo.exceptions import ValidationError
 from odoo.tests import Form
 from odoo.tools import misc
 
@@ -282,3 +283,43 @@ class TestSign(BaseCommon):
         signer.inalterable_hash = signer._get_new_hash(signer.secure_sequence_number)
         signer_2.invalidate_recordset()
         self.assertTrue(signer_2.altered_hash)
+
+    def _send_request_to_self(self):
+        item = self.configure_request()
+        self.request.signer_ids.partner_id = self.env.user.partner_id
+        self.request.action_send()
+        return item
+
+    def test_sign_required_field_not_droppable(self):
+        """The required flag is taken from the request, not from the client."""
+        self._send_request_to_self()
+        signer = self.request.signer_ids
+        items = {
+            key: dict(val, required=False, value=False)
+            for key, val in signer.get_info()["items"].items()
+        }
+        with self.assertRaises(ValidationError):
+            signer.action_sign(items)
+        self.assertFalse(signer.signed_on)
+        self.assertEqual(self.request.state, "0_sent")
+
+    def test_sign_only_values_taken_from_client(self):
+        item = self._send_request_to_self()
+        signer = self.request.signer_ids
+        key = str(item["id"])
+        items = {
+            key: dict(
+                signer.get_info()["items"][key],
+                value="My Name",
+                required=False,
+                position_x=50,
+                role_id=self.role_supervisor.id,
+            )
+        }
+        signer.action_sign(items)
+        stored = self.request.signatory_data[key]
+        self.assertEqual(stored["value"], "My Name")
+        self.assertTrue(stored["required"])
+        self.assertEqual(stored["position_x"], 10)
+        self.assertEqual(stored["role_id"], self.role_customer.id)
+        self.assertEqual(self.request.state, "2_signed")
