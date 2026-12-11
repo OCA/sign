@@ -90,6 +90,12 @@ class SignOcaRequest(models.Model):
     )
     next_item_id = fields.Integer(compute="_compute_next_item_id")
     ask_location = fields.Boolean()
+    invitation_message = fields.Html(
+        copy=False,
+        readonly=True,
+        help="Message sent with the request, repeated to the signers invited "
+        "later in the signing order.",
+    )
 
     @api.depends("signer_ids")
     @api.depends_context("uid")
@@ -248,8 +254,20 @@ class SignOcaRequest(models.Model):
             return
         self._set_action_log("validate")
         self.state = "0_sent"
+        self.invitation_message = message
         for signer in self.signer_ids:
             signer._portal_ensure_token()
+        self._send_invitations(sign_now=sign_now, message=message)
+
+    def _send_invitations(self, sign_now=False, message=None):
+        """Invite the signers whose turn it is to sign."""
+        self.ensure_one()
+        if message is None:
+            message = self.invitation_message or ""
+        sequence = self._get_open_sequence()
+        for signer in self._get_pending_signers().filtered(
+            lambda s: s.sequence == sequence
+        ):
             if sign_now and signer.partner_id == self.env.user.partner_id:
                 continue
             render_result = self.env["ir.qweb"]._render(
@@ -301,11 +319,39 @@ class SignOcaRequest(models.Model):
                 attachment_ids=attachments.ids,
             )
 
+    def _get_pending_signers(self):
+        """Signers who still have to sign. Under the 'any' policy, one signature
+        completes the sequence and the other signers of it no longer sign."""
+        # sudo: the record rules may let a user see only their own signer, which
+        # would make their sequence look open. The signing order is the request's.
+        signers = self.sudo().signer_ids
+        completed = set(
+            signers.filtered(
+                lambda s: s.signed_on and s.sequence_policy == "any"
+            ).mapped("sequence")
+        )
+        return signers.filtered(
+            lambda s: not s.signed_on and s.sequence not in completed
+        )
+
+    def _get_open_sequence(self):
+        """The lowest sequence that still has signers to sign, or None."""
+        pending = self._get_pending_signers()
+        return min(pending.mapped("sequence")) if pending else None
+
+    def _lock_for_signature(self):
+        """Serialise the signatures of a request, so that two signers signing at
+        the same moment cannot both act on the same open sequence."""
+        self.env.cr.execute(
+            "SELECT id FROM sign_oca_request WHERE id IN %s FOR UPDATE",
+            (tuple(self.ids),),
+        )
+
     def _check_signed(self):
         self.ensure_one()
         if self.state != "0_sent":
             return
-        if all(self.mapped("signer_ids.signed_on")):
+        if not self._get_pending_signers():
             self.state = "2_signed"
 
     def _set_action_log_vals(self, action, **kwargs):
@@ -350,6 +396,20 @@ class SignOcaRequestSigner(models.Model):
     role_id = fields.Many2one("sign.oca.role", required=True, ondelete="restrict")
     signed_on = fields.Datetime()
     signature_hash = fields.Char()
+    sequence = fields.Integer(
+        string="Signing order",
+        default=10,
+        help="Signers sign in this order, lowest first. Signers with the same "
+        "signing order sign in parallel.",
+    )
+    sequence_policy = fields.Selection(
+        [("all", "All signers"), ("any", "Any signer")],
+        string="Signing policy",
+        default="all",
+        help="All signers: each signer with this signing order has to sign. "
+        "Any signer: one signature is enough, the others no longer sign. "
+        "Signers with the same signing order share the same policy.",
+    )
     model = fields.Char(compute="_compute_model", store=True)
     res_id = fields.Integer(compute="_compute_res_id", store=True)
     is_allow_signature = fields.Boolean(compute="_compute_is_allow_signature")
@@ -379,14 +439,84 @@ class SignOcaRequestSigner(models.Model):
         for item in self.filtered(lambda x: x.request_id.record_ref):
             item.res_id = item.request_id.record_ref.id
 
-    @api.depends("signed_on", "partner_id")
+    @api.depends(
+        "signed_on",
+        "partner_id",
+        "sequence",
+        "request_id.signer_ids.signed_on",
+        "request_id.signer_ids.sequence",
+        "request_id.signer_ids.sequence_policy",
+    )
     @api.depends_context("uid")
     def _compute_is_allow_signature(self):
         user = self.env.user
         for item in self:
             item.is_allow_signature = bool(
-                not item.signed_on and item.partner_id == user.partner_id
+                not item.signed_on
+                and item.partner_id == user.partner_id
+                and item._is_signing_turn()
             )
+
+    def _is_signing_turn(self):
+        self.ensure_one()
+        sign_request = self.request_id
+        return (
+            self in sign_request._get_pending_signers()
+            and self.sequence == sign_request._get_open_sequence()
+        )
+
+    def _check_signing_turn(self):
+        self.ensure_one()
+        if self._is_signing_turn():
+            return
+        if self not in self.request_id._get_pending_signers():
+            raise ValidationError(
+                self.env._(
+                    "Another signer with the same signing order has already "
+                    "signed, %s does not need to sign.",
+                    self.partner_id.display_name,
+                )
+            )
+        raise ValidationError(
+            self.env._(
+                "This document cannot be signed yet: the signers with signing "
+                "order %s have to sign first.",
+                self.request_id._get_open_sequence(),
+            )
+        )
+
+    @api.constrains("sequence", "sequence_policy", "request_id")
+    def _check_sequence_policy(self):
+        for sign_request in self.sudo().request_id:
+            policies = {}
+            for signer in sign_request.signer_ids:
+                policies.setdefault(signer.sequence, set()).add(signer.sequence_policy)
+            if any(len(values) > 1 for values in policies.values()):
+                raise ValidationError(
+                    self.env._(
+                        "All signers with the same signing order must have the "
+                        "same signing policy (%s).",
+                        sign_request.display_name,
+                    )
+                )
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        # The signers of a request created from a template sign in the order
+        # the template sets for their role.
+        for vals in vals_list:
+            if not vals.get("request_id") or not vals.get("role_id"):
+                continue
+            template = (
+                self.env["sign.oca.request"].browse(vals["request_id"]).template_id
+            )
+            template_role = template.role_ids.filtered(
+                lambda r, role_id=vals["role_id"]: r.role_id.id == role_id
+            )[:1]
+            if template_role:
+                vals.setdefault("sequence", template_role.sequence)
+                vals.setdefault("sequence_policy", template_role.sequence_policy)
+        return super().create(vals_list)
 
     @api.depends("access_token")
     def _compute_access_url(self):
@@ -406,7 +536,9 @@ class SignOcaRequestSigner(models.Model):
         self.ensure_one()
         self._set_action_log("view", access_token=access_token)
         return {
-            "role_id": self.role_id.id if not self.signed_on else False,
+            "role_id": self.role_id.id
+            if not self.signed_on and self._is_signing_turn()
+            else False,
             "name": self.request_id.template_id.name,
             "items": self.request_id.signatory_data,
             "to_sign": self.request_id.to_sign,
@@ -433,6 +565,9 @@ class SignOcaRequestSigner(models.Model):
 
     def action_sign(self, items, access_token=False, latitude=False, longitude=False):
         self.ensure_one()
+        if self.request_id.state == "0_sent" and not self.signed_on:
+            self.request_id._lock_for_signature()
+            self._check_signing_turn()
         if self.signed_on:
             raise ValidationError(
                 self.env._("Users %s has already signed the document")
@@ -480,6 +615,12 @@ class SignOcaRequestSigner(models.Model):
         self.latitude = latitude
         self.longitude = longitude
         self.request_id._check_signed()
+        if (
+            self.request_id.state == "0_sent"
+            and self.request_id._get_open_sequence() != self.sequence
+        ):
+            # This signature completed its sequence: invite the next one.
+            self.request_id.sudo()._send_invitations()
         self._set_action_log("sign", access_token=access_token)
         if self.sequence_id:
             self.flush_recordset()

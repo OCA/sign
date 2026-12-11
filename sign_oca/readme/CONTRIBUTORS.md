@@ -4,3 +4,6 @@
 
 - [Kencove](https://www.kencove.com):
   - Mohamed Alkobrosli
+
+- [Data Dance](https://www.datadance.eu):
+  - Radovan Školník
