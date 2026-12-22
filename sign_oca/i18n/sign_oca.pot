@@ -146,11 +146,6 @@ msgid ""
 msgstr ""
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr ""
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr ""
@@ -1408,6 +1403,12 @@ msgid "The document has been cancelled"
 msgstr ""
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr ""
@@ -1565,12 +1566,6 @@ msgstr ""
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.portal_sign_document_signed
 msgid "document"
-msgstr ""
-
-#. module: sign_oca
-#. odoo-python
-#: code:addons/sign_oca/controllers/main.py:0
-msgid "request_id.state"
 msgstr ""
 
 #. module: sign_oca
