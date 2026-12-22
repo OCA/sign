@@ -321,3 +321,27 @@ class TestSign(SignOcaCommon, BaseCommon):
         )
         own.write({"name": "Own edited"})
         foreign.with_user(user).write({"name": "Followed"})
+
+    def test_sign_user_log_access(self):
+        """Users only read the logs of the requests they can read."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Sign log user",
+                "login": "sign_user_log",
+                "group_ids": [
+                    (6, 0, [self.env.ref("sign_oca.sign_oca_group_user").id])
+                ],
+            }
+        )
+        self.request.signer_ids[:1].get_info()
+        logs = self.env["sign.oca.request.log"]
+        self.assertTrue(logs.search([("request_id", "=", self.request.id)]))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(logs.with_user(user).search([]))
+        self.request.message_subscribe(partner_ids=user.partner_id.ids)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertTrue(
+            logs.with_user(user).search([("request_id", "=", self.request.id)])
+        )
