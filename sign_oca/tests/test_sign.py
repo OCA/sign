@@ -2,8 +2,10 @@
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
 import base64
+from unittest.mock import patch
 
 import requests
+from reportlab.platypus import Paragraph
 
 from odoo.exceptions import AccessError
 from odoo.tests import Form
@@ -373,4 +375,23 @@ class TestSign(BaseCommon):
         self.env.invalidate_all()
         self.assertTrue(
             logs.with_user(user).search([("request_id", "=", self.request.id)])
+        )
+
+    def test_text_value_is_escaped(self):
+        """The text of the signer must not be parsed as reportlab markup."""
+        signer = self.request.signer_ids[:1]
+        box = type("Box", (), {"getWidth": lambda s: 600, "getHeight": lambda s: 800})()
+        item = {
+            "value": '<img src="file:///etc/passwd"/> a & b\nline',
+            "width": 50,
+            "height": 10,
+            "position_x": 10,
+            "position_y": 10,
+        }
+        path = "odoo.addons.sign_oca.models.sign_oca_request.Paragraph"
+        with patch(path, wraps=Paragraph) as paragraph:
+            self.assertTrue(signer._get_pdf_page_text(item, box))
+        self.assertEqual(
+            paragraph.call_args.args[0],
+            '&lt;img src="file:///etc/passwd"/&gt; a &amp; b<br/>line',
         )

@@ -7,6 +7,7 @@ import logging
 from base64 import b64decode, b64encode
 from hashlib import sha256
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, Rect
 from reportlab.lib.colors import black, transparent
@@ -509,7 +510,12 @@ class SignOcaRequestSigner(models.Model):
         can = canvas.Canvas(packet, pagesize=(box.getWidth(), box.getHeight()))
         if not item["value"]:
             return False
-        par = Paragraph(item["value"], style=self._getParagraphStyle())
+        # Paragraph parses its text as markup (<img src="..."/> fetches files and
+        # urls), so the value sent by the signer must be escaped.
+        par = Paragraph(
+            escape(str(item["value"])).replace("\n", "<br/>"),
+            style=self._getParagraphStyle(),
+        )
         par.wrap(
             item["width"] / 100 * float(box.getWidth()),
             item["height"] / 100 * float(box.getHeight()),
