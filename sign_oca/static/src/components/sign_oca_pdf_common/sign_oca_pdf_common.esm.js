@@ -201,6 +201,11 @@ export default class SignOcaPdfCommon extends Component {
     checkSignItemsCompletion() {
         const signItemsToComplete = [];
         $.each(this.info.items, (key, value) => {
+            // A field filled when the request was created is read only: there
+            // is nothing for the signer to complete in it.
+            if (value.readonly) {
+                return;
+            }
             if (this.postIframeField(value) && this.postIframeField(value)[0]) {
                 const $element = $(value);
                 const signItemToComplete = {};

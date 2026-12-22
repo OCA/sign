@@ -62,7 +62,9 @@ const signatureSignOca = {
                 ev.preventDefault();
                 var next_items = Object.values(parent.info.items).filter(
                     (i) =>
-                        i.tabindex > item.tabindex && i.role_id === parent.info.role_id
+                        i.tabindex > item.tabindex &&
+                        i.role_id === parent.info.role_id &&
+                        !i.readonly
                 );
                 if (next_items.length > 0) {
                     ev.currentTarget.blur();
