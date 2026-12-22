@@ -3,6 +3,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 18.0\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:26+0000\n"
 "PO-Revision-Date: 2025-04-17 13:23+0000\n"
 "Last-Translator: Romain BONNINGUE <bonninguer@gmail.com>\n"
 "Language-Team: none\n"
@@ -318,6 +319,7 @@ msgstr "Annulé"
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__check
+#: model:sign.oca.field,name:sign_oca.sign_field_check
 msgid "Check"
 msgstr "Case à cocher"
 
@@ -410,6 +412,11 @@ msgid "Current Hash"
 msgstr "Empreinte actuelle"
 
 #. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_customer
+msgid "Customer"
+msgstr "Client"
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request_signer__access_url
 msgid "Customer Portal URL"
 msgstr "URL du portail client"
@@ -431,8 +438,7 @@ msgstr "Les données sont enregistrées automatiquement lors de la modification"
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid "Data is saved automatically when editing."
-msgstr ""
-"Les données sont enregistrées automatiquement lors de la modification."
+msgstr "Les données sont enregistrées automatiquement lors de la modification."
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__date
@@ -519,9 +525,15 @@ msgid "Edit field"
 msgstr "Modifier le champ"
 
 #. module: sign_oca
+#: model:sign.oca.field,name:sign_oca.sign_field_email
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
 msgid "Email"
 msgstr "E-mail"
+
+#. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_employee
+msgid "Employee"
+msgstr "Employé"
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_role__partner_selection_policy__empty
@@ -583,8 +595,8 @@ msgid ""
 "{{object.partner_id.name}}. The value is computed once, when the request is "
 "created, and the signer cannot change it."
 msgstr ""
-"Remplit le champ quand une demande est générée depuis un enregistrement, par"
-" exemple {{object.partner_id.name}}. La valeur est calculée une fois, à la "
+"Remplit le champ quand une demande est générée depuis un enregistrement, par "
+"exemple {{object.partner_id.name}}. La valeur est calculée une fois, à la "
 "création de la demande, et le signataire ne peut pas la modifier."
 
 #. module: sign_oca
@@ -737,11 +749,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid ""
-"In order to add a new field, do a right click over the PDF page. You will be"
-" able to select the field that you will import"
+"In order to add a new field, do a right click over the PDF page. You will be "
+"able to select the field that you will import"
 msgstr ""
-"Pour ajouter un champ, faites un clic droit sur la page du PDF. Vous pourrez"
-" choisir le champ à importer"
+"Pour ajouter un champ, faites un clic droit sur la page du PDF. Vous pourrez "
+"choisir le champ à importer"
 
 #. module: sign_oca
 #. odoo-javascript
@@ -900,6 +912,7 @@ msgstr "Mes demandes"
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__partner_name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_role__name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__name
+#: model:sign.oca.field,name:sign_oca.sign_field_name
 msgid "Name"
 msgstr "Nom"
 
@@ -1042,6 +1055,11 @@ msgid "Pending"
 msgstr "En attente"
 
 #. module: sign_oca
+#: model:sign.oca.field,name:sign_oca.sign_field_phone
+msgid "Phone"
+msgstr "Téléphone"
+
+#. module: sign_oca
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure_field_dialog.xml:0
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_item__placeholder
@@ -1144,6 +1162,13 @@ msgstr "Rôle"
 #: model:ir.ui.menu,name:sign_oca.sign_oca_role_menu
 msgid "Roles"
 msgstr "Rôles"
+
+#. module: sign_oca
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__message_has_sms_error
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__message_has_sms_error
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__message_has_sms_error
+msgid "SMS Delivery error"
+msgstr "Erreur d'envoi de SMS"
 
 #. module: sign_oca
 #. odoo-javascript
@@ -1301,6 +1326,7 @@ msgstr "Données de signature"
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__signature
+#: model:sign.oca.field,name:sign_oca.sign_field_signature
 msgid "Signature"
 msgstr "Signature"
 
@@ -1434,6 +1460,11 @@ msgstr ""
 "Planifié : activités à venir."
 
 #. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_supervisor
+msgid "Supervisor"
+msgstr "Superviseur"
+
+#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__template_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_generate__template_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_generate_multi__template_id
@@ -1451,6 +1482,7 @@ msgstr "Modèles"
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__text
+#: model:sign.oca.field,name:sign_oca.sign_field_text
 msgid "Text"
 msgstr "Texte"
 
@@ -1482,8 +1514,8 @@ msgid ""
 "Then, you can move and resize the fields over the PDF page using the move "
 "icons."
 msgstr ""
-"Vous pourrez ensuite déplacer et redimensionner les champs sur la page du "
-"PDF avec les icônes de déplacement."
+"Vous pourrez ensuite déplacer et redimensionner les champs sur la page du PDF"
+" avec les icônes de déplacement."
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
@@ -1505,8 +1537,8 @@ msgid ""
 "Template' action is triggered."
 msgstr ""
 "Ce champ définit comment le partenaire est déterminé pour les différents "
-"rôles d'une demande. Il est utilisé quand l'action « Signer depuis un modèle"
-" » est lancée."
+"rôles d'une demande. Il est utilisé quand l'action « Signer depuis un modèle "
+"» est lancée."
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__to_sign
