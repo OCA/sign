@@ -366,13 +366,14 @@ class TestSign(BaseCommon):
         the language of whoever reads it, not be overwritten by a translation."""
         self.env["res.lang"]._activate_lang("fr_FR")
         role = self.env["sign.oca.role"].create({"name": "Company"})
-        role.with_context(lang="fr_FR").name = "Société"
+        self.assertTrue(role._fields["name"].translate)
+        role.update_field_translations("name", {"fr_FR": "Société"})
         self.assertEqual(role.with_context(lang="en_US").name, "Company")
         self.assertEqual(role.with_context(lang="fr_FR").name, "Société")
         field = self.env["sign.oca.field"].create(
             {"name": "Initials", "field_type": "text"}
         )
-        field.with_context(lang="fr_FR").name = "Initiales"
+        field.update_field_translations("name", {"fr_FR": "Initiales"})
         self.assertEqual(field.with_context(lang="en_US").name, "Initials")
 
     def test_shipped_roles_are_translated_in_french(self):
