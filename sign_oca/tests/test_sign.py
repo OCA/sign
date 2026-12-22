@@ -5,6 +5,7 @@ import base64
 
 import requests
 
+from odoo.exceptions import AccessError
 from odoo.tests import Form
 from odoo.tools import misc
 
@@ -282,3 +283,40 @@ class TestSign(BaseCommon):
         signer.inalterable_hash = signer._get_new_hash(signer.secure_sequence_number)
         signer_2.invalidate_recordset()
         self.assertTrue(signer_2.altered_hash)
+
+    def test_internal_user_request_access(self):
+        """A plain internal user only reads the requests where they sign."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Plain internal",
+                "login": "plain_internal_sign",
+                "groups_id": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        other_request = self.request.copy({"signer_ids": [(5, 0, 0)]})
+        other_request.write(
+            {
+                "signer_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "partner_id": self.signer.id,
+                            "role_id": self.role_customer.id,
+                        },
+                    )
+                ]
+            }
+        )
+        self.env.flush_all()
+        self.env.invalidate_all()
+        requests = self.env["sign.oca.request"].with_user(user)
+        self.assertNotIn(other_request, requests.search([]))
+        with self.assertRaises(AccessError):
+            other_request.with_user(user).data  # noqa: B018
+        # Once the user is a signer, the request is visible
+        other_request.signer_ids.partner_id = user.partner_id
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertIn(other_request, requests.search([]))
+        self.assertTrue(other_request.with_user(user).data)
