@@ -396,8 +396,10 @@ class SignOcaRequestSigner(models.Model):
             )
 
     def get_info(self, access_token=False):
+        # access_token is kept for API compatibility. It must never be stored:
+        # whoever reads it could act as the signer.
         self.ensure_one()
-        self._set_action_log("view", access_token=access_token)
+        self._set_action_log("view")
         return {
             "role_id": self.role_id.id if not self.signed_on else False,
             "name": self.request_id.template_id.name,
@@ -470,7 +472,7 @@ class SignOcaRequestSigner(models.Model):
         self.latitude = latitude
         self.longitude = longitude
         self.request_id._check_signed()
-        self._set_action_log("sign", access_token=access_token)
+        self._set_action_log("sign")
         if self.sequence_id:
             self.flush_recordset()
             new_number = self.sequence_id.next_by_id()
@@ -678,5 +680,4 @@ class SignRequestLog(models.Model):
         ],
         required=True,
     )
-    access_token = fields.Char()
     ip = fields.Char()
