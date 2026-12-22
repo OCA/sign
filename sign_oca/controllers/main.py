@@ -194,7 +194,7 @@ class PortalSign(CustomerPortal):
     @http.route(
         ["/my/sign_requests", "/my/sign_requests/page/<int:page>"],
         type="http",
-        auth="public",
+        auth="user",
         website=True,
     )
     def sign_requests(self, **kwargs):
