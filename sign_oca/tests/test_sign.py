@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 from reportlab.platypus import Paragraph
 
-from odoo.exceptions import AccessError
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -368,3 +368,45 @@ class TestSign(SignOcaCommon, BaseCommon):
             paragraph.call_args.args[0],
             '&lt;img src="file:///etc/passwd"/&gt; a &amp; b<br/>line',
         )
+
+    def _prepare_sent_request(self):
+        self.configure_template()
+        f = Form(
+            self.env["sign.oca.template.generate"].with_context(
+                default_template_id=self.template.id, default_sign_now=True
+            )
+        )
+        f.save().generate()
+        signer = self.template.request_ids.signer_id
+        data = {}
+        for key, val in signer.get_info()["items"].items():
+            data[key] = dict(val, value="My Name")
+        return signer, data
+
+    def test_sign_only_takes_the_value(self):
+        """The signer cannot change the stored items, only their value."""
+        signer, data = self._prepare_sent_request()
+        stored = {k: dict(v) for k, v in signer.request_id.signatory_data.items()}
+        for _key, val in data.items():
+            val.update({"required": False, "field_type": "check", "page": 1})
+        signer.action_sign(data)
+        for key, item in signer.request_id.signatory_data.items():
+            self.assertEqual(item["field_type"], stored[key]["field_type"])
+            self.assertEqual(item["required"], stored[key]["required"])
+            self.assertEqual(item["value"], "My Name")
+
+    def test_sign_missing_item(self):
+        signer, data = self._prepare_sent_request()
+        data.popitem()
+        with self.assertRaises(ValidationError):
+            signer.action_sign(data)
+
+    def test_sign_required_cannot_be_skipped(self):
+        signer, data = self._prepare_sent_request()
+        stored = signer.request_id.signatory_data
+        key = next(iter(stored))
+        stored[key]["required"] = True
+        signer.request_id.signatory_data = stored
+        data[key].update({"required": False, "value": ""})
+        with self.assertRaises(ValidationError):
+            signer.action_sign(data)

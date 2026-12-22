@@ -455,9 +455,13 @@ class SignOcaRequestSigner(models.Model):
 
         for key in signatory_data:
             if signatory_data[key]["role_id"] == self.role_id.id:
-                signatory_data[key] = items[key]
-                self._check_signable(items[key])
-                item = items[key]
+                # Only the value is taken from the client. The rest of the item
+                # (role, position, type, required...) is the one stored in the
+                # request, so the signer cannot change how it is validated or
+                # rendered.
+                item = dict(signatory_data[key], value=items.get(key, {}).get("value"))
+                signatory_data[key] = item
+                self._check_signable(item)
                 page = pages[item["page"]]
                 new_page = self._get_pdf_page(item, page.mediaBox)
                 if new_page:
@@ -588,9 +592,12 @@ class SignOcaRequestSigner(models.Model):
                 / 100
                 * float(box.getHeight()),
             )
-        except Exception as e:
-            _logger.info(f"Error decoding Base64 string: {e}")
-            return False
+        except (ValueError, TypeError, OSError) as e:
+            # binascii.Error is a ValueError and an invalid image is an OSError
+            _logger.info("Error decoding the signature image: %s", e)
+            raise ValidationError(
+                self.env._("The signature of %(name)s is not valid", name=item["name"])
+            ) from e
         can.save()
         packet.seek(0)
         new_pdf = PdfReader(packet)
