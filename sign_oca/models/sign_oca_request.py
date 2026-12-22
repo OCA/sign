@@ -7,6 +7,7 @@ import logging
 from base64 import b64decode, b64encode
 from hashlib import sha256
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, Rect
 from reportlab.lib.colors import black, transparent
@@ -453,9 +454,9 @@ class SignOcaRequestSigner(models.Model):
 
         for key in signatory_data:
             if signatory_data[key]["role_id"] == self.role_id.id:
-                signatory_data[key] = items[key]
-                self._check_signable(items[key])
-                item = items[key]
+                item = self._get_signed_item(signatory_data[key], items.get(key))
+                signatory_data[key] = item
+                self._check_signable(item)
                 page = pages[item["page"]]
                 new_page = self._get_pdf_page(item, page.mediaBox)
                 if new_page:
@@ -496,6 +497,18 @@ class SignOcaRequestSigner(models.Model):
             "url": self.access_url,
         }
 
+    def _get_signed_item(self, stored, sent):
+        """The item as the signer leaves it: the browser gives its value, and
+        only that. Where the field sits, its role and whether it is required
+        are the ones the request was created with, and a field filled when the
+        request was created keeps what it was filled with."""
+        if not isinstance(sent, dict):
+            raise ValidationError(self.env._("The document sent back is invalid."))
+        item = dict(stored)
+        if not stored.get("readonly"):
+            item["value"] = sent.get("value")
+        return item
+
     def _check_signable(self, item):
         if not item["required"]:
             return
@@ -507,7 +520,7 @@ class SignOcaRequestSigner(models.Model):
         can = canvas.Canvas(packet, pagesize=(box.getWidth(), box.getHeight()))
         if not item["value"]:
             return False
-        par = Paragraph(item["value"], style=self._getParagraphStyle())
+        par = Paragraph(escape(item["value"]), style=self._getParagraphStyle())
         par.wrap(
             item["width"] / 100 * float(box.getWidth()),
             item["height"] / 100 * float(box.getHeight()),

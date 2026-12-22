@@ -86,7 +86,7 @@ class SignOcaTemplate(models.Model):
         item_vals["template_id"] = self.id
         return self.env["sign.oca.template.item"].create(item_vals).get_info()
 
-    def _get_signatory_data(self):
+    def _get_signatory_data(self, record=None):
         items = sorted(
             self.item_ids,
             key=lambda item: (
@@ -99,13 +99,19 @@ class SignOcaTemplate(models.Model):
         signatory_data = {}
         item_id = 1
         for item in items:
-            item_data = item._get_full_info()
+            item_data = item._get_full_info(record=record)
             item_data["id"] = item_id
             item_data["tabindex"] = tabindex
             tabindex += 1
             signatory_data[item_id] = item_data
             item_id += 1
         return signatory_data
+
+    def _get_request_company(self, record):
+        """The request belongs to the company of the record it is about, not
+        to the one the user happens to be working in."""
+        company = record._fields.get("company_id") and record.company_id
+        return company or self.env.company
 
     def _prepare_sign_oca_request_vals_from_record(self, record):
         roles = self.mapped("item_ids.role_id").filtered(
@@ -115,8 +121,10 @@ class SignOcaTemplate(models.Model):
             "name": self.name,
             "template_id": self.id,
             "record_ref": f"{record._name},{record.id}",
-            "signatory_data": self._get_signatory_data(),
+            "signatory_data": self._get_signatory_data(record=record),
             "data": self.data,
+            "ask_location": self.ask_location,
+            "company_id": self._get_request_company(record).id,
             "signer_ids": [
                 (
                     0,
@@ -150,6 +158,11 @@ class SignOcaTemplateItem(models.Model):
     width = fields.Float()
     height = fields.Float()
     placeholder = fields.Char()
+    value_expression = fields.Char(
+        help="Fills the field when a request is generated from a record, "
+        "for instance {{object.partner_id.name}}. The value is computed once, "
+        "when the request is created, and the signer cannot change it.",
+    )
 
     @api.model
     def _get_default_role(self):
@@ -171,14 +184,24 @@ class SignOcaTemplateItem(models.Model):
             "required": self.required,
         }
 
-    def _get_full_info(self):
+    def _render_value(self, record):
+        self.ensure_one()
+        if not self.value_expression or not record:
+            return False
+        rendered = self.env["mail.render.mixin"]._render_template(
+            self.value_expression, record._name, record.ids
+        )[record.id]
+        return (rendered or "").strip() or False
+
+    def _get_full_info(self, record=None):
         """Method used in the wizards in the requests that are created."""
         self.ensure_one()
         vals = self.get_info()
         vals.update(
             {
                 "field_type": self.field_id.field_type,
-                "value": False,
+                "value": self._render_value(record),
+                "readonly": bool(self.value_expression),
                 "default_value": self.field_id.default_value,
             }
         )
