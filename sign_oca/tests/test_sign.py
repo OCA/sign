@@ -320,3 +320,33 @@ class TestSign(BaseCommon):
         self.env.invalidate_all()
         self.assertIn(other_request, requests.search([]))
         self.assertTrue(other_request.with_user(user).data)
+
+    def test_sign_user_cannot_write_foreign_requests(self):
+        """ "Own documents only" users cannot change requests of others."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Sign user",
+                "login": "sign_user_own_docs",
+                "groups_id": [
+                    (6, 0, [self.env.ref("sign_oca.sign_oca_group_user").id])
+                ],
+            }
+        )
+        foreign = self.request
+        foreign.message_subscribe(partner_ids=user.partner_id.ids)
+        foreign_other = foreign.copy()
+        self.env.flush_all()
+        self.env.invalidate_all()
+        # Not visible nor editable
+        with self.assertRaises(AccessError):
+            foreign_other.with_user(user).write({"name": "Hacked"})
+        with self.assertRaises(AccessError):
+            foreign_other.signer_ids.with_user(user).write({"signed_on": "2020-01-01"})
+        # The request the user created or follows can be edited
+        own = (
+            self.env["sign.oca.request"]
+            .with_user(user)
+            .create({"data": self.data, "name": "Own"})
+        )
+        own.write({"name": "Own edited"})
+        foreign.with_user(user).write({"name": "Followed"})
