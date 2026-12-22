@@ -49,7 +49,9 @@ const textSignOca = {
             var next_items = Object.values(parent.info.items)
                 .filter(
                     (i) =>
-                        i.tabindex > item.tabindex && i.role_id === parent.info.role_id
+                        i.tabindex > item.tabindex &&
+                        i.role_id === parent.info.role_id &&
+                        !i.readonly
                 )
                 .sort((a, b) => a.tabindex - b.tabindex);
             if (next_items.length > 0) {

@@ -51,6 +51,7 @@
                                     <field name="field_id" />
                                     <field name="role_id" />
                                     <field name="required" />
+                                    <field name="value_expression" optional="hide" />
                                     <field name="page" />
                                     <field name="position_x" />
                                     <field name="position_y" />
@@ -65,6 +66,7 @@
                                                 <field name="field_id" />
                                                 <field name="role_id" />
                                                 <field name="required" />
+                                                <field name="value_expression" />
                                             </group>
                                             <group>
                                                 <field name="page" />

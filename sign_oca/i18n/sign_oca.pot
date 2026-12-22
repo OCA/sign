@@ -4,8 +4,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Odoo Server 18.0\n"
+"Project-Id-Version: Odoo Server 18.0+e\n"
 "Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-22 15:26+0000\n"
+"PO-Revision-Date: 2026-12-22 15:26+0000\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
@@ -301,6 +303,7 @@ msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__check
+#: model:sign.oca.field,name:sign_oca.sign_field_check
 msgid "Check"
 msgstr ""
 
@@ -390,6 +393,11 @@ msgstr ""
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__current_hash
 msgid "Current Hash"
+msgstr ""
+
+#. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_customer
+msgid "Customer"
 msgstr ""
 
 #. module: sign_oca
@@ -501,8 +509,14 @@ msgid "Edit field"
 msgstr ""
 
 #. module: sign_oca
+#: model:sign.oca.field,name:sign_oca.sign_field_email
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
 msgid "Email"
+msgstr ""
+
+#. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_employee
+msgid "Employee"
 msgstr ""
 
 #. module: sign_oca
@@ -556,6 +570,14 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure_field_dialog.xml:0
 msgid "Filled by"
+msgstr ""
+
+#. module: sign_oca
+#: model:ir.model.fields,help:sign_oca.field_sign_oca_template_item__value_expression
+msgid ""
+"Fills the field when a request is generated from a record, for instance "
+"{{object.partner_id.name}}. The value is computed once, when the request is "
+"created, and the signer cannot change it."
 msgstr ""
 
 #. module: sign_oca
@@ -687,8 +709,11 @@ msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__message_has_error
+#: model:ir.model.fields,help:sign_oca.field_sign_oca_request__message_has_sms_error
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request_signer__message_has_error
+#: model:ir.model.fields,help:sign_oca.field_sign_oca_request_signer__message_has_sms_error
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_template__message_has_error
+#: model:ir.model.fields,help:sign_oca.field_sign_oca_template__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
 msgstr ""
 
@@ -862,6 +887,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__partner_name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_role__name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__name
+#: model:sign.oca.field,name:sign_oca.sign_field_name
 msgid "Name"
 msgstr ""
 
@@ -1002,6 +1028,11 @@ msgid "Pending"
 msgstr ""
 
 #. module: sign_oca
+#: model:sign.oca.field,name:sign_oca.sign_field_phone
+msgid "Phone"
+msgstr ""
+
+#. module: sign_oca
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure_field_dialog.xml:0
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_item__placeholder
@@ -1103,6 +1134,13 @@ msgstr ""
 #: model:ir.actions.act_window,name:sign_oca.sign_oca_role_act_window
 #: model:ir.ui.menu,name:sign_oca.sign_oca_role_menu
 msgid "Roles"
+msgstr ""
+
+#. module: sign_oca
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__message_has_sms_error
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__message_has_sms_error
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__message_has_sms_error
+msgid "SMS Delivery error"
 msgstr ""
 
 #. module: sign_oca
@@ -1259,6 +1297,7 @@ msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__signature
+#: model:sign.oca.field,name:sign_oca.sign_field_signature
 msgid "Signature"
 msgstr ""
 
@@ -1388,6 +1427,11 @@ msgid ""
 msgstr ""
 
 #. module: sign_oca
+#: model:sign.oca.role,name:sign_oca.sign_role_supervisor
+msgid "Supervisor"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__template_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_generate__template_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_generate_multi__template_id
@@ -1405,6 +1449,7 @@ msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_field__field_type__text
+#: model:sign.oca.field,name:sign_oca.sign_field_text
 msgid "Text"
 msgstr ""
 
@@ -1416,6 +1461,12 @@ msgstr ""
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.portal_sign_document_signed
 msgid "The document has been cancelled"
+msgstr ""
+
+#. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The document sent back is invalid."
 msgstr ""
 
 #. module: sign_oca
@@ -1512,6 +1563,11 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_pdf_portal/sign_oca_pdf_portal.xml:0
 msgid "Validate & Send document"
+msgstr ""
+
+#. module: sign_oca
+#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template_item__value_expression
+msgid "Value Expression"
 msgstr ""
 
 #. module: sign_oca

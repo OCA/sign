@@ -282,3 +282,103 @@ class TestSign(BaseCommon):
         signer.inalterable_hash = signer._get_new_hash(signer.secure_sequence_number)
         signer_2.invalidate_recordset()
         self.assertTrue(signer_2.altered_hash)
+
+    # A field filled from the record the request is about.
+
+    def _record_request(self, expression="{{object.name}}"):
+        field = self.env.ref("sign_oca.sign_field_name")
+        self.template.add_item(
+            {
+                "field_id": field.id,
+                "role_id": self.role_customer.id,
+                "page": 1,
+                "position_x": 10,
+                "position_y": 10,
+                "width": 20,
+                "height": 5,
+                "value_expression": expression,
+            }
+        )
+        self.template.add_item(
+            {
+                "field_id": field.id,
+                "role_id": self.role_customer.id,
+                "page": 1,
+                "position_x": 10,
+                "position_y": 30,
+                "width": 20,
+                "height": 5,
+            }
+        )
+        self.role_customer.write(
+            {"partner_selection_policy": "default", "default_partner_id": self.signer}
+        )
+        vals = self.template._prepare_sign_oca_request_vals_from_record(self.partner)
+        request = self.env["sign.oca.request"].create(vals)
+        request.action_send()
+        return request
+
+    def test_value_computed_at_creation_and_read_only(self):
+        request = self._record_request()
+        data = list(request.signatory_data.values())
+        filled = [i for i in data if i["readonly"]]
+        free = [i for i in data if not i["readonly"]]
+        self.assertEqual([i["value"] for i in filled], ["Test partner"])
+        self.assertFalse(free[0]["value"])
+        # Computed once: renaming the record does not move the request.
+        self.partner.name = "Renamed"
+        self.assertEqual(
+            [i["value"] for i in request.signatory_data.values() if i["readonly"]],
+            ["Test partner"],
+        )
+
+    def test_server_keeps_the_filled_value(self):
+        """A value sent back by the browser for a filled field is ignored, and
+        so is a move of the field: the request is what the server created."""
+        request = self._record_request()
+        sent = {}
+        for key, item in request.signatory_data.items():
+            sent[key] = dict(item, value="Tampered", position_x=99)
+        request.signer_ids.action_sign(sent)
+        data = request.signatory_data
+        by_readonly = {i["readonly"]: i for i in data.values()}
+        self.assertEqual(by_readonly[True]["value"], "Test partner")
+        self.assertEqual(by_readonly[True]["position_x"], 10)
+        # The field the signer fills is theirs.
+        self.assertEqual(by_readonly[False]["value"], "Tampered")
+        self.assertEqual(by_readonly[False]["position_x"], 10)
+
+    def test_markup_in_a_value_does_not_break_the_pdf(self):
+        self.partner.name = "Dupont <b>& Fils"
+        request = self._record_request()
+        sent = {k: dict(v) for k, v in request.signatory_data.items()}
+        request.signer_ids.action_sign(sent)
+        self.assertEqual(request.state, "2_signed")
+
+    def test_request_company_follows_the_record(self):
+        other = self.env["res.company"].create({"name": "Other company"})
+        self.partner.company_id = other
+        vals = self.template._prepare_sign_oca_request_vals_from_record(self.partner)
+        self.assertEqual(vals["company_id"], other.id)
+
+    def test_role_and_field_names_are_translatable(self):
+        """The name of a role is printed on the signer's page: it must follow
+        the language of whoever reads it, not be overwritten by a translation."""
+        self.env["res.lang"]._activate_lang("fr_FR")
+        role = self.env["sign.oca.role"].create({"name": "Company"})
+        self.assertTrue(role._fields["name"].translate)
+        role.update_field_translations("name", {"fr_FR": "Société"})
+        self.assertEqual(role.with_context(lang="en_US").name, "Company")
+        self.assertEqual(role.with_context(lang="fr_FR").name, "Société")
+        field = self.env["sign.oca.field"].create(
+            {"name": "Initials", "field_type": "text"}
+        )
+        field.update_field_translations("name", {"fr_FR": "Initiales"})
+        self.assertEqual(field.with_context(lang="en_US").name, "Initials")
+
+    def test_shipped_roles_are_translated_in_french(self):
+        self.env["res.lang"]._activate_lang("fr_FR")
+        self.env["ir.module.module"]._load_module_terms(["sign_oca"], ["fr_FR"])
+        role = self.env.ref("sign_oca.sign_role_customer")
+        self.assertEqual(role.with_context(lang="fr_FR").name, "Client")
+        self.assertEqual(role.with_context(lang="en_US").name, "Customer")
