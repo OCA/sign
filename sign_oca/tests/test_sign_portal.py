@@ -82,3 +82,18 @@ class TestSignPortal(HttpCase):
             val = self.request.signer_ids.get_info()["items"][key].copy()
             val["value"] = "My Name"
             data[key] = val
+
+    def test_download_access(self):
+        """Only signers can download a request, other users get a 404."""
+        url = f"/my/sign/{self.request.id}/download"
+        self.request.action_send()
+        self.authenticate("portal", "portal")
+        self.assertEqual(self.url_open(url, allow_redirects=False).status_code, 404)
+        portal_partner = (
+            self.env["res.users"].search([("login", "=", "portal")]).partner_id
+        )
+        self.request.signer_ids.partner_id = portal_partner
+        self.env.flush_all()
+        response = self.url_open(url, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn("/web/content/", response.headers["Location"])
