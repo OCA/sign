@@ -1,6 +1,11 @@
 # Copyright 2023 Dixmit
 # License AGPL-3.0 or later (https://www.gnu.org/licenses/agpl).
 
+from unittest.mock import patch
+
+from reportlab.platypus import Paragraph
+
+from odoo.exceptions import AccessError, ValidationError
 from odoo.tests import Form
 
 from odoo.addons.base.tests.common import BaseCommon
@@ -253,3 +258,155 @@ class TestSign(SignOcaCommon, BaseCommon):
         signer.inalterable_hash = signer._get_new_hash(signer.secure_sequence_number)
         signer_2.invalidate_recordset()
         self.assertTrue(signer_2.altered_hash)
+
+    def test_internal_user_request_access(self):
+        """A plain internal user only reads the requests where they sign."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Plain internal",
+                "login": "plain_internal_sign",
+                "group_ids": [(6, 0, [self.env.ref("base.group_user").id])],
+            }
+        )
+        other_request = self.request.copy({"signer_ids": [(5, 0, 0)]})
+        other_request.write(
+            {
+                "signer_ids": [
+                    (
+                        0,
+                        0,
+                        {
+                            "partner_id": self.signer.id,
+                            "role_id": self.role_customer.id,
+                        },
+                    )
+                ]
+            }
+        )
+        self.env.flush_all()
+        self.env.invalidate_all()
+        requests = self.env["sign.oca.request"].with_user(user)
+        self.assertNotIn(other_request, requests.search([]))
+        with self.assertRaises(AccessError):
+            other_request.with_user(user).data  # noqa: B018
+        # Once the user is a signer, the request is visible
+        other_request.signer_ids.partner_id = user.partner_id
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertIn(other_request, requests.search([]))
+        self.assertTrue(other_request.with_user(user).data)
+
+    def test_sign_user_cannot_write_foreign_requests(self):
+        """ "Own documents only" users cannot change requests of others."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Sign user",
+                "login": "sign_user_own_docs",
+                "group_ids": [
+                    (6, 0, [self.env.ref("sign_oca.sign_oca_group_user").id])
+                ],
+            }
+        )
+        foreign = self.request
+        foreign.message_subscribe(partner_ids=user.partner_id.ids)
+        foreign_other = foreign.copy()
+        self.env.flush_all()
+        self.env.invalidate_all()
+        # Not visible nor editable
+        with self.assertRaises(AccessError):
+            foreign_other.with_user(user).write({"name": "Hacked"})
+        with self.assertRaises(AccessError):
+            foreign_other.signer_ids.with_user(user).write({"signed_on": "2020-01-01"})
+        # The request the user created or follows can be edited
+        own = (
+            self.env["sign.oca.request"]
+            .with_user(user)
+            .create({"data": self.data, "name": "Own"})
+        )
+        own.write({"name": "Own edited"})
+        foreign.with_user(user).write({"name": "Followed"})
+
+    def test_sign_user_log_access(self):
+        """Users only read the logs of the requests they can read."""
+        user = self.env["res.users"].create(
+            {
+                "name": "Sign log user",
+                "login": "sign_user_log",
+                "group_ids": [
+                    (6, 0, [self.env.ref("sign_oca.sign_oca_group_user").id])
+                ],
+            }
+        )
+        self.request.signer_ids[:1].get_info()
+        logs = self.env["sign.oca.request.log"]
+        self.assertTrue(logs.search([("request_id", "=", self.request.id)]))
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertFalse(logs.with_user(user).search([]))
+        self.request.message_subscribe(partner_ids=user.partner_id.ids)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        self.assertTrue(
+            logs.with_user(user).search([("request_id", "=", self.request.id)])
+        )
+
+    def test_text_value_is_escaped(self):
+        """The text of the signer must not be parsed as reportlab markup."""
+        signer = self.request.signer_ids[:1]
+        box = type("Box", (), {"getWidth": lambda s: 600, "getHeight": lambda s: 800})()
+        item = {
+            "value": '<img src="file:///etc/passwd"/> a & b\nline',
+            "width": 50,
+            "height": 10,
+            "position_x": 10,
+            "position_y": 10,
+        }
+        path = "odoo.addons.sign_oca.models.sign_oca_request.Paragraph"
+        with patch(path, wraps=Paragraph) as paragraph:
+            self.assertTrue(signer._get_pdf_page_text(item, box))
+        self.assertEqual(
+            paragraph.call_args.args[0],
+            '&lt;img src="file:///etc/passwd"/&gt; a &amp; b<br/>line',
+        )
+
+    def _prepare_sent_request(self):
+        self.configure_template()
+        f = Form(
+            self.env["sign.oca.template.generate"].with_context(
+                default_template_id=self.template.id, default_sign_now=True
+            )
+        )
+        f.save().generate()
+        signer = self.template.request_ids.signer_id
+        data = {}
+        for key, val in signer.get_info()["items"].items():
+            data[key] = dict(val, value="My Name")
+        return signer, data
+
+    def test_sign_only_takes_the_value(self):
+        """The signer cannot change the stored items, only their value."""
+        signer, data = self._prepare_sent_request()
+        stored = {k: dict(v) for k, v in signer.request_id.signatory_data.items()}
+        for _key, val in data.items():
+            val.update({"required": False, "field_type": "check", "page": 1})
+        signer.action_sign(data)
+        for key, item in signer.request_id.signatory_data.items():
+            self.assertEqual(item["field_type"], stored[key]["field_type"])
+            self.assertEqual(item["required"], stored[key]["required"])
+            self.assertEqual(item["value"], "My Name")
+
+    def test_sign_missing_item(self):
+        signer, data = self._prepare_sent_request()
+        data.popitem()
+        with self.assertRaises(ValidationError):
+            signer.action_sign(data)
+
+    def test_sign_required_cannot_be_skipped(self):
+        signer, data = self._prepare_sent_request()
+        stored = signer.request_id.signatory_data
+        key = next(iter(stored))
+        stored[key]["required"] = True
+        signer.request_id.signatory_data = stored
+        data[key].update({"required": False, "value": ""})
+        with self.assertRaises(ValidationError):
+            signer.action_sign(data)

@@ -7,6 +7,7 @@ import logging
 from base64 import b64decode, b64encode
 from hashlib import sha256
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, Rect
 from reportlab.lib.colors import black, transparent
@@ -400,8 +401,10 @@ class SignOcaRequestSigner(models.Model):
             )
 
     def get_info(self, access_token=False):
+        # access_token is kept for API compatibility. It must never be stored:
+        # whoever reads it could act as the signer.
         self.ensure_one()
-        self._set_action_log("view", access_token=access_token)
+        self._set_action_log("view")
         return {
             "role_id": self.role_id.id if not self.signed_on else False,
             "name": self.request_id.template_id.name,
@@ -452,9 +455,13 @@ class SignOcaRequestSigner(models.Model):
 
         for key in signatory_data:
             if signatory_data[key]["role_id"] == self.role_id.id:
-                signatory_data[key] = items[key]
-                self._check_signable(items[key])
-                item = items[key]
+                # Only the value is taken from the client. The rest of the item
+                # (role, position, type, required...) is the one stored in the
+                # request, so the signer cannot change how it is validated or
+                # rendered.
+                item = dict(signatory_data[key], value=items.get(key, {}).get("value"))
+                signatory_data[key] = item
+                self._check_signable(item)
                 page = pages[item["page"]]
                 new_page = self._get_pdf_page(item, page.mediaBox)
                 if new_page:
@@ -479,7 +486,7 @@ class SignOcaRequestSigner(models.Model):
         self.latitude = latitude
         self.longitude = longitude
         self.request_id._check_signed()
-        self._set_action_log("sign", access_token=access_token)
+        self._set_action_log("sign")
         if self.sequence_id:
             self.flush_recordset()
             new_number = self.sequence_id.next_by_id()
@@ -508,7 +515,12 @@ class SignOcaRequestSigner(models.Model):
         can = canvas.Canvas(packet, pagesize=(box.getWidth(), box.getHeight()))
         if not item["value"]:
             return False
-        par = Paragraph(item["value"], style=self._getParagraphStyle())
+        # Paragraph parses its text as markup (<img src="..."/> fetches files and
+        # urls), so the value sent by the signer must be escaped.
+        par = Paragraph(
+            escape(str(item["value"])).replace("\n", "<br/>"),
+            style=self._getParagraphStyle(),
+        )
         par.wrap(
             item["width"] / 100 * float(box.getWidth()),
             item["height"] / 100 * float(box.getHeight()),
@@ -580,9 +592,12 @@ class SignOcaRequestSigner(models.Model):
                 / 100
                 * float(box.getHeight()),
             )
-        except Exception as e:
-            _logger.info(f"Error decoding Base64 string: {e}")
-            return False
+        except (ValueError, TypeError, OSError) as e:
+            # binascii.Error is a ValueError and an invalid image is an OSError
+            _logger.info("Error decoding the signature image: %s", e)
+            raise ValidationError(
+                self.env._("The signature of %(name)s is not valid", name=item["name"])
+            ) from e
         can.save()
         packet.seek(0)
         new_pdf = PdfReader(packet)
@@ -701,5 +716,4 @@ class SignRequestLog(models.Model):
         ],
         required=True,
     )
-    access_token = fields.Char()
     ip = fields.Char()

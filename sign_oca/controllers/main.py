@@ -194,7 +194,7 @@ class PortalSign(CustomerPortal):
     @http.route(
         ["/my/sign_requests", "/my/sign_requests/page/<int:page>"],
         type="http",
-        auth="public",
+        auth="user",
         website=True,
     )
     def sign_requests(self, **kwargs):
@@ -208,9 +208,25 @@ class PortalSign(CustomerPortal):
         ["/my/sign/<int:request_id>/download"], type="http", auth="user", website=True
     )
     def portal_download_signed(self, request_id, **kw):
-        sign_request = request.env["sign.oca.request"].sudo().browse(request_id)
-        if not sign_request.exists():
-            return request.not_found()
+        # Only the partners that are signers of the request can download it.
+        # The check is done with the same domain used to list the requests
+        # in the portal, because the records are read with sudo afterwards.
+        signer = (
+            request.env["sign.oca.request.signer"]
+            .sudo()
+            .search(
+                Domain.AND(
+                    [
+                        [("request_id", "=", request_id)],
+                        self.get_sign_requests_domain(request),
+                    ]
+                ),
+                limit=1,
+            )
+        )
+        if not signer:
+            raise request.not_found()
+        sign_request = signer.request_id
         # find the signed document attachment
         attachment = (
             request.env["ir.attachment"]
@@ -225,7 +241,7 @@ class PortalSign(CustomerPortal):
             )
         )
         if not attachment:
-            return request.not_found()
+            raise request.not_found()
         access_token = attachment.generate_access_token()[0]
         ascii_filename = "document.pdf"
         filename = sign_request.name or ascii_filename

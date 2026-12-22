@@ -75,3 +75,26 @@ class TestSignPortal(SignOcaCommon, HttpCase):
             val = self.request.signer_ids.get_info()["items"][key].copy()
             val["value"] = "My Name"
             data[key] = val
+
+    def test_download_access(self):
+        """Only signers can download a request, other users get a 404."""
+        url = f"/my/sign/{self.request.id}/download"
+        self.authenticate("portal", "portal")
+        self.assertEqual(self.url_open(url, allow_redirects=False).status_code, 404)
+        portal_partner = (
+            self.env["res.users"].search([("login", "=", "portal")]).partner_id
+        )
+        self.request.signer_ids.partner_id = portal_partner
+        self.env.flush_all()
+        response = self.url_open(url, allow_redirects=False)
+        self.assertEqual(response.status_code, 303)
+        self.assertIn("/web/content/", response.headers["Location"])
+
+    def test_my_sign_requests_access(self):
+        """The list is only for logged in users."""
+        self.authenticate(None, None)
+        response = self.url_open("/my/sign_requests", allow_redirects=False)
+        self.assertIn(response.status_code, (302, 303))
+        self.assertIn("/web/login", response.headers["Location"])
+        self.authenticate("portal", "portal")
+        self.assertEqual(self.url_open("/my/sign_requests").status_code, 200)
