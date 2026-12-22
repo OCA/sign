@@ -93,3 +93,12 @@ class TestSignPortal(HttpCase):
         response = self.url_open(url, allow_redirects=False)
         self.assertEqual(response.status_code, 303)
         self.assertIn("/web/content/", response.headers["Location"])
+
+    def test_my_sign_requests_access(self):
+        """The list is only for logged in users."""
+        self.authenticate(None, None)
+        response = self.url_open("/my/sign_requests", allow_redirects=False)
+        self.assertIn(response.status_code, (302, 303))
+        self.assertIn("/web/login", response.headers["Location"])
+        self.authenticate("portal", "portal")
+        self.assertEqual(self.url_open("/my/sign_requests").status_code, 200)
