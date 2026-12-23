@@ -158,11 +158,6 @@ msgstr ""
 "mismo.<br/>"
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Token de acceso"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr "Advertencia de acceso"
@@ -479,6 +474,10 @@ msgid "Details"
 msgstr "Detalles"
 
 #. module: sign_oca
+#: model:ir.model.fields,field_description:sign_oca.field_res_company__display_name
+#: model:ir.model.fields,field_description:sign_oca.field_res_config_settings__display_name
+#: model:ir.model.fields,field_description:sign_oca.field_res_partner__display_name
+#: model:ir.model.fields,field_description:sign_oca.field_res_users__display_name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_field__display_name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__display_name
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__display_name
@@ -551,8 +550,8 @@ msgstr "Campo"
 #. module: sign_oca
 #. odoo-python
 #: code:addons/sign_oca/models/sign_oca_request.py:0
-msgid "Field %s is not filled"
-msgstr "El campo %s no está lleno"
+msgid "Field %(name)s is not filled"
+msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_field__field_type
@@ -644,12 +643,6 @@ msgid "Geolocation"
 msgstr "Geolocalización"
 
 #. module: sign_oca
-#: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_request_search_view
-#: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_request_signer_search_view
-msgid "Group By"
-msgstr "Agrupar por"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__has_message
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__has_message
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__has_message
@@ -668,6 +661,10 @@ msgid "Help"
 msgstr "Ayuda"
 
 #. module: sign_oca
+#: model:ir.model.fields,field_description:sign_oca.field_res_company__id
+#: model:ir.model.fields,field_description:sign_oca.field_res_config_settings__id
+#: model:ir.model.fields,field_description:sign_oca.field_res_partner__id
+#: model:ir.model.fields,field_description:sign_oca.field_res_users__id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_field__id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__id
@@ -1059,13 +1056,6 @@ msgid "Position Y"
 msgstr "Posición Y"
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__rating_ids
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__rating_ids
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__rating_ids
-msgid "Ratings"
-msgstr "Calificación"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__request_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__request_id
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_template__request_ids
@@ -1195,8 +1185,8 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_pdf/sign_oca_pdf.xml:0
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_request_log__action__sign
-#: model:ir.module.category,name:sign_oca.sign_oca_module_category
 #: model:ir.ui.menu,name:sign_oca.sign_oca_root_menu
+#: model:res.groups.privilege,name:sign_oca.sign_oca_privilege
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_request_form_view
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_request_signer_form_view
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_request_tree_view
@@ -1453,6 +1443,12 @@ msgid "The document has been cancelled"
 msgstr "El documento ha sido cancelado"
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "El firmante relacionado con el usuario activo."
@@ -1539,8 +1535,8 @@ msgstr "Usuario: Sólo documentos propios"
 #. module: sign_oca
 #. odoo-python
 #: code:addons/sign_oca/models/sign_oca_request.py:0
-msgid "Users %s has already signed the document"
-msgstr "El usuario %s ya ha firmado el documento"
+msgid "Users %(name)s has already signed the document"
+msgstr ""
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_request_log__action__validate
@@ -1624,6 +1620,21 @@ msgstr "documento"
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr "enviado"
+
+#~ msgid "Access Token"
+#~ msgstr "Token de acceso"
+
+#~ msgid "Field %s is not filled"
+#~ msgstr "El campo %s no está lleno"
+
+#~ msgid "Group By"
+#~ msgstr "Agrupar por"
+
+#~ msgid "Ratings"
+#~ msgstr "Calificación"
+
+#~ msgid "Users %s has already signed the document"
+#~ msgstr "El usuario %s ya ha firmado el documento"
 
 #~ msgid "Document"
 #~ msgstr "Documento"

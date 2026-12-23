@@ -50,8 +50,8 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "<span class=\"fa fa-hourglass mx-2\" title=\"Not fully signed!\"/>"
 msgstr ""
-"<span class=\"fa fa-hourglass mx-2\" title=\"Nie wszystkie podpisy "
-"złożone!\"/>"
+"<span class=\"fa fa-hourglass mx-2\" title=\"Nie wszystkie podpisy złożone!"
+"\"/>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
@@ -152,16 +152,12 @@ msgstr "<span>podpisujących →</span>"
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_template_mail
 msgid ""
 "<strong>Warning</strong> do not forward this email to other people!<br/>\n"
-"                    They will be able to access this document and sign it as yourself.<br/>"
+"                    They will be able to access this document and sign it as "
+"yourself.<br/>"
 msgstr ""
 "<strong>Uwaga:</strong> nie przekazuj tego e-maila innym osobom!<br/>\n"
 "                    Uzyskają dostęp do dokumentu i będą mogły podpisać go w "
 "Twoim imieniu.<br/>"
-
-#. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Token dostępu"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
@@ -728,8 +724,8 @@ msgstr "Po kliknięciu pola możesz zmienić jego domyślną konfigurację"
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid ""
-"In order to add a new field, do a right click over the PDF page. You will be"
-" able to select the field that you will import"
+"In order to add a new field, do a right click over the PDF page. You will be "
+"able to select the field that you will import"
 msgstr ""
 "Aby dodać nowe pole, kliknij prawym przyciskiem myszy na stronie PDF. "
 "Wybierzesz wtedy pole do wstawienia"
@@ -738,9 +734,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid ""
-"In order to add a new field, do a right click over the PDF page. You will be able to select the field that you will import.\n"
-"                Then, you can move and resize the fields over the PDF page using the move icons.\n"
-"                If you do a click over a field, you will be able to change the default configurations of the field"
+"In order to add a new field, do a right click over the PDF page. You will be "
+"able to select the field that you will import.\n"
+"                Then, you can move and resize the fields over the PDF page "
+"using the move icons.\n"
+"                If you do a click over a field, you will be able to change "
+"the default configurations of the field"
 msgstr ""
 "Aby dodać nowe pole, kliknij prawym przyciskiem myszy na stronie PDF. "
 "Wybierzesz wtedy pole do wstawienia.\n"
@@ -1443,6 +1442,12 @@ msgid "The document has been cancelled"
 msgstr "Dokument został anulowany"
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "Podpisujący powiązany z bieżącym użytkownikiem."
@@ -1611,11 +1616,11 @@ msgstr "dokument"
 #. module: sign_oca
 #. odoo-python
 #: code:addons/sign_oca/controllers/main.py:0
-msgid "request_id.state"
-msgstr "request_id.state"
-
-#. module: sign_oca
-#. odoo-python
-#: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr "wysłane"
+
+#~ msgid "Access Token"
+#~ msgstr "Token dostępu"
+
+#~ msgid "request_id.state"
+#~ msgstr "request_id.state"
