@@ -377,6 +377,63 @@ class TestSign(BaseCommon):
             logs.with_user(user).search([("request_id", "=", self.request.id)])
         )
 
+    def test_sender_cannot_read_signing_token(self):
+        """The sender must not get the link that signs for the signer."""
+        sender = self.env["res.users"].create(
+            {
+                "name": "Sign sender",
+                "login": "sign_sender_token",
+                "email": "sender@example.com",
+                "groups_id": [
+                    (6, 0, [self.env.ref("sign_oca.sign_oca_group_user").id])
+                ],
+            }
+        )
+        request = (
+            self.env["sign.oca.request"]
+            .with_user(sender)
+            .create(
+                {
+                    "data": self.data,
+                    "name": "Sender request",
+                    "signer_ids": [
+                        (
+                            0,
+                            0,
+                            {
+                                "partner_id": self.signer.id,
+                                "role_id": self.role_customer.id,
+                            },
+                        )
+                    ],
+                }
+            )
+        )
+        # The creator follows the request, which is what lets them read it
+        request.sudo().message_subscribe(partner_ids=sender.partner_id.ids)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        request.action_send()
+        token = request.signer_ids.sudo().access_token
+        self.assertTrue(token)
+        self.env.flush_all()
+        self.env.invalidate_all()
+        signers = self.env["sign.oca.request.signer"].with_user(sender)
+        self.assertTrue(signers.search([("request_id", "=", request.id)]))
+        for field in ("access_token", "access_url"):
+            with self.assertRaises(AccessError):
+                signers.search_read([("request_id", "=", request.id)], [field])
+        # The message with the link is not readable by the sender either
+        messages = (
+            self.env["mail.message"]
+            .with_user(sender)
+            .search([("body", "ilike", token)])
+        )
+        self.assertFalse(messages)
+        self.assertTrue(
+            self.env["mail.message"].sudo().search([("body", "ilike", token)])
+        )
+
     def test_text_value_is_escaped(self):
         """The text of the signer must not be parsed as reportlab markup."""
         signer = self.request.signer_ids[:1]
