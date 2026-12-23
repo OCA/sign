@@ -15,7 +15,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Paragraph
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 from odoo.tools import float_repr
@@ -246,18 +246,31 @@ class SignOcaRequest(models.Model):
             return
         self._set_action_log("validate")
         self.state = "0_sent"
+        email_from = self.env.user.email_formatted
         for signer in self.signer_ids:
-            signer._portal_ensure_token()
+            # The access token is not readable by the sender (see the fields of
+            # the signer), so it is generated and rendered with sudo.
+            signer_sudo = signer.sudo()
+            signer_sudo._portal_ensure_token()
             if sign_now and signer.partner_id == self.env.user.partner_id:
                 continue
             render_result = self.env["ir.qweb"]._render(
                 "sign_oca.sign_oca_template_mail",
-                {"record": signer, "body": message, "link": signer.access_url},
+                {
+                    "record": signer,
+                    "body": message,
+                    "link": signer_sudo.access_url,
+                },
                 engine="ir.qweb",
                 minimal_qcontext=True,
             )
-            self.env["mail.thread"].message_notify(
+            # The message holds the signing link, so the sender must not be its
+            # author or creator (they could read it). It is posted as the
+            # superuser, without author, and the sender is only the email_from.
+            self.env["mail.thread"].with_user(SUPERUSER_ID).message_notify(
                 body=render_result,
+                author_id=False,
+                email_from=email_from,
                 partner_ids=signer.partner_id.ids,
                 subject=self.env._("New document to sign"),
                 subtype_id=self.env.ref("mail.mt_comment").id,
@@ -341,6 +354,11 @@ class SignOcaRequestSigner(models.Model):
     _description = "Sign Request Value"
     _order = "signed_on desc, create_date desc, id desc"
 
+    # Whoever reads the token or the url can sign in the name of the signer, and
+    # the sender can read the signers of its requests. Only the system group
+    # reads them. The code that needs them reads them with sudo.
+    access_token = fields.Char(groups="base.group_system")
+    access_url = fields.Char(groups="base.group_system")
     data = fields.Binary(related="request_id.data")
     request_id = fields.Many2one("sign.oca.request", required=True, ondelete="cascade")
     partner_name = fields.Char(related="partner_id.name")
@@ -428,7 +446,8 @@ class SignOcaRequestSigner(models.Model):
         return {
             "target": "new",
             "type": "ir.actions.act_url",
-            "url": self.access_url,
+            # Only the signer reaches this point (is_allow_signature).
+            "url": self.sudo().access_url,
         }
 
     def action_sign(self, items, access_token=False, latitude=False, longitude=False):
@@ -499,7 +518,7 @@ class SignOcaRequestSigner(models.Model):
         self.request_id.action_send_signed_request()
         return {
             "type": "ir.actions.act_url",
-            "url": self.access_url,
+            "url": self.sudo().access_url,
         }
 
     def _check_signable(self, item):
