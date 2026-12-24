@@ -7,6 +7,7 @@ import logging
 from base64 import b64decode, b64encode
 from hashlib import sha256
 from io import BytesIO
+from xml.sax.saxutils import escape
 
 from reportlab.graphics.shapes import Drawing, Line, Rect
 from reportlab.lib.colors import black, transparent
@@ -14,7 +15,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfgen import canvas
 from reportlab.platypus import Image, Paragraph
 
-from odoo import api, fields, models
+from odoo import SUPERUSER_ID, api, fields, models
 from odoo.exceptions import UserError, ValidationError
 from odoo.http import request
 from odoo.tools import float_repr
@@ -248,18 +249,31 @@ class SignOcaRequest(models.Model):
             return
         self._set_action_log("validate")
         self.state = "0_sent"
+        email_from = self.env.user.email_formatted
         for signer in self.signer_ids:
-            signer._portal_ensure_token()
+            # The access token is not readable by the sender (see the fields of
+            # the signer), so it is generated and rendered with sudo.
+            signer_sudo = signer.sudo()
+            signer_sudo._portal_ensure_token()
             if sign_now and signer.partner_id == self.env.user.partner_id:
                 continue
             render_result = self.env["ir.qweb"]._render(
                 "sign_oca.sign_oca_template_mail",
-                {"record": signer, "body": message, "link": signer.access_url},
+                {
+                    "record": signer,
+                    "body": message,
+                    "link": signer_sudo.access_url,
+                },
                 engine="ir.qweb",
                 minimal_qcontext=True,
             )
-            self.env["mail.thread"].message_notify(
+            # The message holds the signing link, so the sender must not be its
+            # author or creator (they could read it). It is posted as the
+            # superuser, without author, and the sender is only the email_from.
+            self.env["mail.thread"].with_user(SUPERUSER_ID).message_notify(
                 body=render_result,
+                author_id=False,
+                email_from=email_from,
                 partner_ids=signer.partner_id.ids,
                 subject=self.env._("New document to sign"),
                 subtype_id=self.env.ref("mail.mt_comment").id,
@@ -343,6 +357,11 @@ class SignOcaRequestSigner(models.Model):
     _description = "Sign Request Value"
     _order = "signed_on desc, create_date desc, id desc"
 
+    # Whoever reads the token or the url can sign in the name of the signer, and
+    # the sender can read the signers of its requests. Only the system group
+    # reads them. The code that needs them reads them with sudo.
+    access_token = fields.Char(groups="base.group_system")
+    access_url = fields.Char(groups="base.group_system")
     data = fields.Binary(related="request_id.data")
     request_id = fields.Many2one("sign.oca.request", required=True, ondelete="cascade")
     partner_name = fields.Char(related="partner_id.name")
@@ -403,8 +422,10 @@ class SignOcaRequestSigner(models.Model):
             )
 
     def get_info(self, access_token=False):
+        # access_token is kept for API compatibility. It must never be stored:
+        # whoever reads it could act as the signer.
         self.ensure_one()
-        self._set_action_log("view", access_token=access_token)
+        self._set_action_log("view")
         return {
             "role_id": self.role_id.id if not self.signed_on else False,
             "name": self.request_id.template_id.name,
@@ -428,7 +449,8 @@ class SignOcaRequestSigner(models.Model):
         return {
             "target": "new",
             "type": "ir.actions.act_url",
-            "url": self.access_url,
+            # Only the signer reaches this point (is_allow_signature).
+            "url": self.sudo().access_url,
         }
 
     def action_sign(self, items, access_token=False, latitude=False, longitude=False):
@@ -453,9 +475,13 @@ class SignOcaRequestSigner(models.Model):
 
         for key in signatory_data:
             if signatory_data[key]["role_id"] == self.role_id.id:
-                signatory_data[key] = items[key]
-                self._check_signable(items[key])
-                item = items[key]
+                # Only the value is taken from the client. The rest of the item
+                # (role, position, type, required...) is the one stored in the
+                # request, so the signer cannot change how it is validated or
+                # rendered.
+                item = dict(signatory_data[key], value=items.get(key, {}).get("value"))
+                signatory_data[key] = item
+                self._check_signable(item)
                 page = pages[item["page"]]
                 new_page = self._get_pdf_page(item, page.mediaBox)
                 if new_page:
@@ -480,7 +506,7 @@ class SignOcaRequestSigner(models.Model):
         self.latitude = latitude
         self.longitude = longitude
         self.request_id._check_signed()
-        self._set_action_log("sign", access_token=access_token)
+        self._set_action_log("sign")
         if self.sequence_id:
             self.flush_recordset()
             new_number = self.sequence_id.next_by_id()
@@ -493,7 +519,7 @@ class SignOcaRequestSigner(models.Model):
         self.request_id.action_send_signed_request()
         return {
             "type": "ir.actions.act_url",
-            "url": self.access_url,
+            "url": self.sudo().access_url,
         }
 
     def _check_signable(self, item):
@@ -507,7 +533,12 @@ class SignOcaRequestSigner(models.Model):
         can = canvas.Canvas(packet, pagesize=(box.getWidth(), box.getHeight()))
         if not item["value"]:
             return False
-        par = Paragraph(item["value"], style=self._getParagraphStyle())
+        # Paragraph parses its text as markup (<img src="..."/> fetches files and
+        # urls), so the value sent by the signer must be escaped.
+        par = Paragraph(
+            escape(str(item["value"])).replace("\n", "<br/>"),
+            style=self._getParagraphStyle(),
+        )
         par.wrap(
             item["width"] / 100 * float(box.getWidth()),
             item["height"] / 100 * float(box.getHeight()),
@@ -579,9 +610,12 @@ class SignOcaRequestSigner(models.Model):
                 / 100
                 * float(box.getHeight()),
             )
-        except Exception as e:
-            _logger.info(f"Error decoding Base64 string: {e}")
-            return False
+        except (ValueError, TypeError, OSError) as e:
+            # binascii.Error is a ValueError and an invalid image is an OSError
+            _logger.info("Error decoding the signature image: %s", e)
+            raise ValidationError(
+                self.env._("The signature of %(name)s is not valid", name=item["name"])
+            ) from e
         can.save()
         packet.seek(0)
         new_pdf = PdfFileReader(packet)
@@ -700,5 +734,4 @@ class SignRequestLog(models.Model):
         ],
         required=True,
     )
-    access_token = fields.Char()
     ip = fields.Char()
