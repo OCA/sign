@@ -159,11 +159,6 @@ msgstr ""
 "firmarlo a suo nome.<br/>"
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Token di accesso"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr "Avviso accesso"
@@ -1458,6 +1453,12 @@ msgid "The document has been cancelled"
 msgstr "Il documento è stato cancellato"
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "Il firmatario relativo all'utente attivo."
@@ -1629,6 +1630,9 @@ msgstr "documento"
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr "inviata"
+
+#~ msgid "Access Token"
+#~ msgstr "Token di accesso"
 
 #~ msgid "SMS Delivery error"
 #~ msgstr "Errore consegna SMS"

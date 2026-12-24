@@ -154,11 +154,6 @@ msgstr ""
 "Eles poderão ter acesso a este documento e a sua assinatura.<br/>"
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Token de acesso"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr "Alerta de acesso"
@@ -1454,6 +1449,12 @@ msgid "The document has been cancelled"
 msgstr "O documento foi cancelado"
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "O assinante relacionado ao usuário ativo."
@@ -1625,3 +1626,6 @@ msgstr "Documento"
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr ""
+
+#~ msgid "Access Token"
+#~ msgstr "Token de acesso"

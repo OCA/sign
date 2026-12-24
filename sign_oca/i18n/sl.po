@@ -49,7 +49,8 @@ msgstr ""
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "<span class=\"fa fa-hourglass mx-2\" title=\"Not fully signed!\"/>"
-msgstr "<span class=\"fa fa-hourglass mx-2\" title=\"Ni v celoti podpisano!\"/>"
+msgstr ""
+"<span class=\"fa fa-hourglass mx-2\" title=\"Ni v celoti podpisano!\"/>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
@@ -110,8 +111,8 @@ msgstr "<span class=\"o_stat_text\"> Podpisano</span>"
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
 msgid "<span class=\"text-muted\">Inalterability hash:</span>"
 msgstr ""
-"<span class=\"text-muted\">Zgoščena vrednost za preverjanje "
-"nespremenjenosti:</span>"
+"<span class=\"text-muted\">Zgoščena vrednost za preverjanje nespremenjenosti:"
+"</span>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
@@ -152,17 +153,13 @@ msgstr "<span>podpisnikov →</span>"
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_oca_template_mail
 msgid ""
 "<strong>Warning</strong> do not forward this email to other people!<br/>\n"
-"                    They will be able to access this document and sign it as yourself.<br/>"
+"                    They will be able to access this document and sign it as "
+"yourself.<br/>"
 msgstr ""
 "<strong>Opozorilo</strong> tega e-poštnega sporočila ne posredujte drugim "
 "osebam!<br/>\n"
 "                    Lahko bodo dostopale do tega dokumenta in ga podpisale v "
 "vašem imenu.<br/>"
-
-#. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Žeton za dostop"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
@@ -726,8 +723,8 @@ msgstr "S klikom na polje lahko spremenite njegove privzete nastavitve"
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid ""
-"In order to add a new field, do a right click over the PDF page. You will be"
-" able to select the field that you will import"
+"In order to add a new field, do a right click over the PDF page. You will be "
+"able to select the field that you will import"
 msgstr ""
 "Za dodajanje novega polja z desno tipko miške kliknite stran PDF. Izberete "
 "lahko polje, ki ga želite vstaviti"
@@ -736,9 +733,12 @@ msgstr ""
 #. odoo-javascript
 #: code:addons/sign_oca/static/src/components/sign_oca_configure/sign_oca_configure.xml:0
 msgid ""
-"In order to add a new field, do a right click over the PDF page. You will be able to select the field that you will import.\n"
-"                Then, you can move and resize the fields over the PDF page using the move icons.\n"
-"                If you do a click over a field, you will be able to change the default configurations of the field"
+"In order to add a new field, do a right click over the PDF page. You will be "
+"able to select the field that you will import.\n"
+"                Then, you can move and resize the fields over the PDF page "
+"using the move icons.\n"
+"                If you do a click over a field, you will be able to change "
+"the default configurations of the field"
 msgstr ""
 "Za dodajanje novega polja z desno tipko miške kliknite stran PDF. Izberete "
 "lahko polje, ki ga želite vstaviti.\n"
@@ -1457,6 +1457,12 @@ msgid "The document has been cancelled"
 msgstr "Dokument je bil preklican"
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "Podpisnik, povezan s trenutnim uporabnikom."
@@ -1627,3 +1633,6 @@ msgstr "dokument"
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr "poslano"
+
+#~ msgid "Access Token"
+#~ msgstr "Žeton za dostop"

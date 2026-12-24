@@ -150,11 +150,6 @@ msgid ""
 msgstr ""
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Jeton d'accès"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr "Avertissement d’accès"
@@ -1438,6 +1433,12 @@ msgid "The document has been cancelled"
 msgstr ""
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr ""
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr ""
@@ -1602,3 +1603,6 @@ msgstr ""
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr ""
+
+#~ msgid "Access Token"
+#~ msgstr "Jeton d'accès"
