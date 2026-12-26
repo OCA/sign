@@ -155,11 +155,6 @@ msgstr ""
 "                    Elles pourraient accéder à ce document et le signer à votre place.<br/>"
 
 #. module: sign_oca
-#: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_log__access_token
-msgid "Access Token"
-msgstr "Jeton d'accès"
-
-#. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__access_warning
 msgid "Access warning"
 msgstr "Avertissement d’accès"
@@ -1503,6 +1498,12 @@ msgid "The document sent back is invalid."
 msgstr "Le document renvoyé est invalide."
 
 #. module: sign_oca
+#. odoo-python
+#: code:addons/sign_oca/models/sign_oca_request.py:0
+msgid "The signature of %(name)s is not valid"
+msgstr "La signature de %(name)s n'est pas valide"
+
+#. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
 msgid "The signer related to the active user."
 msgstr "Le signataire correspondant à l'utilisateur actif."
@@ -1680,3 +1681,6 @@ msgstr "document"
 #: code:addons/sign_oca/controllers/main.py:0
 msgid "sent"
 msgstr "envoyé"
+
+#~ msgid "Access Token"
+#~ msgstr "Jeton d'accès"
