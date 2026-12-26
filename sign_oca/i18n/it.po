@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-06 14:46+0000\n"
+"PO-Revision-Date: 2026-12-26 16:21+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sign_oca
 #. odoo-python
@@ -551,7 +551,7 @@ msgstr "Campo"
 #. odoo-python
 #: code:addons/sign_oca/models/sign_oca_request.py:0
 msgid "Field %(name)s is not filled"
-msgstr ""
+msgstr "Il campo %(name)snon è compilato"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_field__field_type
@@ -1445,7 +1445,7 @@ msgstr "Il documento è stato cancellato"
 #. odoo-python
 #: code:addons/sign_oca/models/sign_oca_request.py:0
 msgid "The signature of %(name)s is not valid"
-msgstr ""
+msgstr "La firma di %(name)s non è valida"
 
 #. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_sign_oca_request__signer_id
@@ -1535,7 +1535,7 @@ msgstr "Utente: solo i propri documenti"
 #. odoo-python
 #: code:addons/sign_oca/models/sign_oca_request.py:0
 msgid "Users %(name)s has already signed the document"
-msgstr ""
+msgstr "L'utente %(name)s ha già firmato il documento"
 
 #. module: sign_oca
 #: model:ir.model.fields.selection,name:sign_oca.selection__sign_oca_request_log__action__validate
