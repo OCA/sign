@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 16.0\n"
 "Report-Msgid-Bugs-To: \n"
-"PO-Revision-Date: 2026-11-06 15:46+0000\n"
+"PO-Revision-Date: 2026-12-26 16:21+0000\n"
 "Last-Translator: mymage <stefano.consolaro@mymage.it>\n"
 "Language-Team: none\n"
 "Language: it\n"
@@ -14,7 +14,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: \n"
 "Plural-Forms: nplurals=2; plural=n != 1;\n"
-"X-Generator: Weblate 5.15.2\n"
+"X-Generator: Weblate 2026.11.2\n"
 
 #. module: sign_oca
 #. odoo-python
@@ -43,16 +43,19 @@ msgid ""
 "<span class=\"d-none d-md-inline\">Sign Request #</span>\n"
 "                            <span class=\"d-block d-md-none\">Ref.</span>"
 msgstr ""
+"<span class=\"d-none d-md-inline\">Richiesta di firma n°</span>\n"
+"                            <span class=\"d-block d-md-none\">Rif.</span>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "<span class=\"fa fa-hourglass mx-2\" title=\"Not fully signed!\"/>"
 msgstr ""
+"<span class=\"fa fa-hourglass mx-2\" title=\"Non completamente firmato!\"/>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "<span class=\"fa fa-save mx-2\" title=\"Download\"/>"
-msgstr ""
+msgstr "<span class=\"fa fa-save mx-2\" title=\"Scarica\"/>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
@@ -127,7 +130,7 @@ msgstr "<span>-</span>"
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.portal_my_home_menu_sign
 msgid "<span>Sign Requests</span>"
-msgstr ""
+msgstr "<span>Richieste di firma</span>"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
@@ -229,7 +232,7 @@ msgstr "Amministratore"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "All"
-msgstr ""
+msgstr "Tutti"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__altered_hash
@@ -927,7 +930,7 @@ msgstr "Nuovo documento da firmare"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "Newest"
-msgstr ""
+msgstr "Più recenti"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__activity_date_deadline
@@ -1002,7 +1005,7 @@ msgstr "Oggetto"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "Oldest"
-msgstr ""
+msgstr "Meno recenti"
 
 #. module: sign_oca
 #: model:ir.model.fields,help:sign_oca.field_res_company__sign_oca_send_sign_request_copy
@@ -1190,7 +1193,7 @@ msgstr "Inviata"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "Sent to Signed"
-msgstr ""
+msgstr "Da inviate a firmate"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request_signer__sequence_id
@@ -1320,7 +1323,7 @@ msgstr "Certificato firma"
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "Signature Date"
-msgstr ""
+msgstr "Data firma"
 
 #. module: sign_oca
 #: model:ir.model,name:sign_oca.model_sign_oca_field
@@ -1336,7 +1339,7 @@ msgstr "Hash firma"
 #: model_terms:ir.ui.view,arch_db:sign_oca.portal_my_home
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "Signature Requests"
-msgstr ""
+msgstr "Richieste di firma"
 
 #. module: sign_oca
 #. odoo-javascript
@@ -1392,7 +1395,7 @@ msgstr "Firmato il"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "Signed to Sent"
-msgstr ""
+msgstr "Da firmate a inviate"
 
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.report_signature_certificate_doc
@@ -1489,7 +1492,7 @@ msgstr ""
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.sign_requests
 msgid "There are currently no sign requests for your account."
-msgstr ""
+msgstr "Al momento non ci sono richieste di firma per il tuo account."
 
 #. module: sign_oca
 #. odoo-python
@@ -1584,7 +1587,7 @@ msgstr "Visualizza documento"
 #. module: sign_oca
 #: model_terms:ir.ui.view,arch_db:sign_oca.portal_my_home
 msgid "View, or sign documents"
-msgstr ""
+msgstr "Visualizza o firma documenti"
 
 #. module: sign_oca
 #: model:ir.model.fields,field_description:sign_oca.field_sign_oca_request__website_message_ids
@@ -1649,7 +1652,7 @@ msgstr "è già stato firmato"
 #: code:addons/sign_oca/controllers/main.py:0
 #, python-format
 msgid "sent"
-msgstr ""
+msgstr "inviata"
 
 #~ msgid "Access Token"
 #~ msgstr "Token di accesso"
