@@ -17,7 +17,8 @@
             type="text"
             t-att-tabindex="-1"
             t-att-value="item.value? item.value: undefined"
-            t-att-placeholder="item.placeholder || item.name"
+            t-att-placeholder="item.readonly ? undefined : item.placeholder || item.name"
+            t-att-readonly="item.readonly ? 'readonly' : undefined"
             t-if="item.role == role"
         />
         <div

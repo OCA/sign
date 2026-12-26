@@ -475,11 +475,7 @@ class SignOcaRequestSigner(models.Model):
 
         for key in signatory_data:
             if signatory_data[key]["role_id"] == self.role_id.id:
-                # Only the value is taken from the client. The rest of the item
-                # (role, position, type, required...) is the one stored in the
-                # request, so the signer cannot change how it is validated or
-                # rendered.
-                item = dict(signatory_data[key], value=items.get(key, {}).get("value"))
+                item = self._get_signed_item(signatory_data[key], items.get(key))
                 signatory_data[key] = item
                 self._check_signable(item)
                 page = pages[item["page"]]
@@ -521,6 +517,20 @@ class SignOcaRequestSigner(models.Model):
             "type": "ir.actions.act_url",
             "url": self.sudo().access_url,
         }
+
+    def _get_signed_item(self, stored, sent):
+        """The item as the signer leaves it: the browser gives its value, and
+        only that (the rest of the item, role, position, type, required, is the
+        one stored in the request, so the signer cannot change how it is
+        validated or rendered). Where the field sits, its role and whether it is
+        required are the ones the request was created with, and a field filled
+        when the request was created keeps what it was filled with."""
+        if not isinstance(sent, dict):
+            raise ValidationError(self.env._("The document sent back is invalid."))
+        item = dict(stored)
+        if not stored.get("readonly"):
+            item["value"] = sent.get("value")
+        return item
 
     def _check_signable(self, item):
         if not item["required"]:

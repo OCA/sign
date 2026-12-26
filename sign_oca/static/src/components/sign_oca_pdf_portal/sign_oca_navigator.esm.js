@@ -211,12 +211,19 @@ export function startSignItemNavigator(parent, target, env) {
         }
     }
 
-    navigator.addEventListener("click", () => {
+    // The navigator is started again each time the fields are placed again:
+    // a listener left by the previous start would play every click twice,
+    // and the signature window would open twice.
+    if (navigator.signOcaOnClick) {
+        navigator.removeEventListener("click", navigator.signOcaOnClick);
+    }
+    navigator.signOcaOnClick = () => {
         if (checkSignItemsCompletion.length > 0) {
             goToNextSignItem();
             signItemsToComplete = signItemsToComplete.slice(1);
         }
-    });
+    };
+    navigator.addEventListener("click", navigator.signOcaOnClick);
 
     setTip(_t("Click to start"));
     navigator.focus();
