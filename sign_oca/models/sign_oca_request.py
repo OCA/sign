@@ -522,9 +522,9 @@ class SignOcaRequestSigner(models.Model):
         """The item as the signer leaves it: the browser gives its value, and
         only that (the rest of the item, role, position, type, required, is the
         one stored in the request, so the signer cannot change how it is
-        validated or rendered). Where the field sits, its role and whether it is required
-        are the ones the request was created with, and a field filled when the
-        request was created keeps what it was filled with."""
+        validated or rendered). Where the field sits, its role and whether it is
+        required are the ones the request was created with, and a field filled
+        when the request was created keeps what it was filled with."""
         if not isinstance(sent, dict):
             raise ValidationError(self.env._("The document sent back is invalid."))
         item = dict(stored)
